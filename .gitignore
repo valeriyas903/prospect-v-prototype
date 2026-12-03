@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+reference/
+build.py
+checks/
+check.mjs
+interactions.mjs
+rasterize.mjs
