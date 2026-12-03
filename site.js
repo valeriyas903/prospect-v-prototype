@@ -52,6 +52,103 @@
     script.src = `https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A6ec58109852b1c1fd0e68aad30af7b0cfb93ccbefcdc0982f7912b651c037409&width=${width}&height=${height}&lang=ru_RU&scroll=true`;
     target.append(script);
   };
+  const initGalleryDeck = () => {
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll('.page-index .adaptive').forEach(root => {
+      const group = [...root.querySelectorAll('.group[data-name="Group 28"]')].find(el => {
+        const top = Number.parseFloat(el.style.top);
+        return [...root.querySelectorAll('.text')].some(text => text.textContent.trim() === 'Галерея' && Math.abs(Number.parseFloat(text.style.top) - top) < 200);
+      });
+      if (!group) return;
+      const left = Number.parseFloat(group.style.left);
+      const top = Number.parseFloat(group.style.top);
+      const right = left + Number.parseFloat(group.style.width);
+      const bottom = top + Number.parseFloat(group.style.height);
+      const cards = [...root.querySelectorAll('.node')].filter(el => {
+        const x = Number.parseFloat(el.style.left);
+        const y = Number.parseFloat(el.style.top);
+        return x >= left - 1 && y >= top - 1 && x + Number.parseFloat(el.style.width) <= right + 1 && y + Number.parseFloat(el.style.height) <= bottom + 1 && getComputedStyle(el).backgroundImage !== 'none';
+      }).sort((a,b) => Number.parseFloat(a.style.left) - Number.parseFloat(b.style.left));
+      if (cards.length !== 5) return;
+      const slots = cards.map(el => ({left:el.style.left,top:el.style.top,width:el.style.width,height:el.style.height}));
+      const stage = [...root.querySelectorAll('.frame[data-name="Frame 58"]')].find(el => Math.abs(Number.parseFloat(el.style.top) - top) < 150);
+      const previous = root.querySelector('.frame[data-name="Frame 248"]');
+      const next = root.querySelector('.frame[data-name="Frame 247"]');
+      let offset = 0;
+      let pointerX = 0;
+      let pointerY = 0;
+      cards.forEach((el,index) => {
+        el.classList.add('gallery-card');
+        el.setAttribute('role','img');
+        el.dataset.galleryIndex = index;
+      });
+      if (stage) {
+        stage.classList.add('gallery-stage');
+        stage.setAttribute('role','region');
+        stage.setAttribute('aria-label','Галерея проектов');
+      }
+      [[previous,'Предыдущая фотография',-1],[next,'Следующая фотография',1]].forEach(([control,label,direction]) => {
+        if (!control) return;
+        control.classList.add('gallery-control');
+        control.setAttribute('role','button');
+        control.setAttribute('tabindex','0');
+        control.setAttribute('aria-label',label);
+        control.addEventListener('keydown',event => {
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          offset = (offset + direction + cards.length) % cards.length;
+          render();
+        });
+      });
+      const render = () => {
+        cards.forEach((el,index) => {
+          const slotIndex = (index - offset + cards.length) % cards.length;
+          const position = slotIndex - 2;
+          const distance = Math.abs(position);
+          const slot = slots[slotIndex];
+          el.style.left = slot.left;
+          el.style.top = slot.top;
+          el.style.width = slot.width;
+          el.style.height = slot.height;
+          const rotateY = position * -24 + pointerX * 7;
+          const rotateX = pointerY * -3;
+          const rotateZ = position * 1.4;
+          const translateY = distance * 4 + pointerY * distance * 2;
+          const translateZ = distance * -45;
+          el.style.transform = `perspective(1000px) translateY(${translateY}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) rotateZ(${rotateZ}deg)`;
+          el.style.filter = `blur(${Math.max(0,distance-.7)*.8}px) brightness(${1-distance*.055})`;
+          el.style.opacity = String(1-distance*.06);
+          el.style.zIndex = String(10-distance);
+          el.dataset.position = position;
+          el.setAttribute('aria-label',`Фотография ${slotIndex+1} из ${cards.length}`);
+          if (slotIndex === 2) el.dataset.active = 'true';
+          else delete el.dataset.active;
+        });
+      };
+      root.addEventListener('pointermove',event => {
+        if (reducedMotion || !stage || getComputedStyle(root).display === 'none') return;
+        const rect = stage.getBoundingClientRect();
+        if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) return;
+        pointerX = ((event.clientX-rect.left)/rect.width-.5)*2;
+        pointerY = ((event.clientY-rect.top)/rect.height-.5)*2;
+        render();
+      });
+      root.addEventListener('pointerleave',() => { pointerX = 0; pointerY = 0; render(); });
+      root.addEventListener('click',event => {
+        const hit = control => {
+          if (!control) return false;
+          const rect = control.getBoundingClientRect();
+          return event.clientX >= rect.left && event.clientX <= rect.right && event.clientY >= rect.top && event.clientY <= rect.bottom;
+        };
+        if (hit(previous)) offset = (offset-1+cards.length)%cards.length;
+        else if (hit(next)) offset = (offset+1)%cards.length;
+        else return;
+        render();
+      });
+      render();
+    });
+  };
+  initGalleryDeck();
   const initServiceDrum = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
     const page = document.querySelector('.page-index .adaptive:not([style*="display: none"])');

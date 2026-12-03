@@ -8,3 +8,4 @@ check.mjs
 interactions.mjs
 rasterize.mjs
 service-check.mjs
+gallery-check.mjs
