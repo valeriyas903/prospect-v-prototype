@@ -52,6 +52,57 @@
     script.src = `https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A6ec58109852b1c1fd0e68aad30af7b0cfb93ccbefcdc0982f7912b651c037409&width=${width}&height=${height}&lang=ru_RU&scroll=true`;
     target.append(script);
   };
+  const initServiceDrum = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
+    const page = document.querySelector('.page-index .adaptive:not([style*="display: none"])');
+    const active = () => [...document.querySelectorAll('.page-index .adaptive')].find(el => getComputedStyle(el).display !== 'none');
+    const names = ['Противоаварийные мероприятия','Обследования и исследования','Проектирование (стадии','Строительство и реставрация','Согласование документации','Ввод в эксплуатацию'];
+    let groups = [];
+    const measure = () => {
+      const current = active();
+      groups = [];
+      if (!current) return;
+      const texts = [...current.querySelectorAll('.text')];
+      const title = texts.find(el => el.textContent.trim() === 'Реставрационные услуги');
+      if (!title) return;
+      const titleY = Number.parseFloat(title.style.top);
+      names.forEach(name => {
+        const heading = texts.find(el => el.textContent.replaceAll('\u00a0',' ').startsWith(name));
+        if (!heading) return;
+        const y = Number.parseFloat(heading.style.top);
+        const desc = texts.find(el => el !== heading && Number.parseFloat(el.style.top) > y && Number.parseFloat(el.style.top) < y + 100 && Math.abs(Number.parseFloat(el.style.left) - Number.parseFloat(heading.style.left)) < 120);
+        [heading,desc].filter(Boolean).forEach(el => el.classList.add('service-item'));
+        groups.push({heading,desc,y,titleY});
+      });
+    };
+    let ticking = false;
+    const render = () => {
+      ticking = false;
+      const current = active();
+      if (!current || !groups.length) return;
+      const title = [...current.querySelectorAll('.text')].find(el => el.textContent.trim() === 'Реставрационные услуги');
+      if (!title) return;
+      const start = innerHeight * .82;
+      const progress = Math.max(0,Math.min(1,(start-title.getBoundingClientRect().top)/(innerHeight*.95)));
+      const travel = progress * Math.min(180,innerHeight*.22);
+      groups.forEach((group,index) => {
+        const normalized = (index-(groups.length-1)/2)/Math.max(1,groups.length-1);
+        const curve = Math.cos(normalized*Math.PI) * 22 * progress;
+        const scale = 1 - Math.abs(normalized) * .1 * progress;
+        const edgeFade = Math.max(0,Math.min(1,(group.y-travel-group.titleY-10)/25));
+        const opacity = (1 - Math.abs(normalized) * .48 * progress) * edgeFade;
+        [group.heading,group.desc].filter(Boolean).forEach(el => {
+          el.style.transform = `translate(${curve}px,${-travel}px) scale(${scale})`;
+          el.style.opacity = opacity;
+        });
+      });
+    };
+    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
+    measure();
+    addEventListener('scroll',onScroll,{passive:true});
+    return () => { measure(); render(); };
+  };
+  const updateServiceDrum = initServiceDrum();
   const fitMobile = () => {
     const page = document.querySelector('.v390');
     if (!page) return;
@@ -65,7 +116,7 @@
     }
     closeMenu();
   };
-  addEventListener('resize', () => { fitMobile(); loadMap(); }, { passive: true });
+  addEventListener('resize', () => { fitMobile(); loadMap(); updateServiceDrum(); }, { passive: true });
   fitMobile();
   loadMap();
 })();

@@ -13,6 +13,7 @@ body{margin:0;min-width:320px;background:#fff;color:#000;font-family:Geist,Arial
 .text span{white-space:pre-wrap}
 a.text{cursor:pointer;color:inherit}
 .hero-title{mix-blend-mode:difference;z-index:3}
+.service-item{will-change:transform,opacity;transform-origin:left top}
 a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{outline:2px solid #777;outline-offset:4px}
 .v1400{display:block}
 .menu-toggle,.mobile-menu{display:none}
