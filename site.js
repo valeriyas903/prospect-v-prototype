@@ -17,6 +17,11 @@
     menu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
   }
+  const isTextInCard = (rect,bounds) => {
+    const centerX = rect.left + rect.width / 2;
+    const centerY = rect.top + rect.height / 2;
+    return centerX >= bounds.left - 1 && centerX <= bounds.right + 1 && centerY >= bounds.top - 1 && centerY <= bounds.bottom + 1;
+  };
   const prepareProjectTexts = () => {
     document.querySelectorAll('.page-index .adaptive').forEach(page => {
       page.querySelectorAll('.project-card-text').forEach(text => text.classList.remove('project-card-text'));
@@ -26,7 +31,7 @@
         const bounds = card.getBoundingClientRect();
         texts.forEach(text => {
           const r = text.getBoundingClientRect();
-          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) text.classList.add('project-card-text');
+          if (isTextInCard(r,bounds)) text.classList.add('project-card-text');
         });
       });
     });
@@ -39,17 +44,37 @@
         let current = null;
         page.querySelectorAll('.project-card').forEach(card => {
           const r = card.getBoundingClientRect();
-          if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top && event.clientY <= r.bottom) current = card;
+          if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top - 20 && event.clientY <= r.bottom) current = card;
         });
         page.querySelectorAll('.project-card').forEach(card => card.classList.toggle('is-hover', card === current));
+        page.querySelectorAll('.text.card-bottom-text,.text.card-top-text').forEach(text => {
+          text.style.transform = '';
+          text.style.width = '';
+          text.classList.remove('card-bottom-text','card-top-text');
+        });
         page.querySelectorAll('.text').forEach(text => text.classList.remove('card-hover'));
         page.querySelectorAll('.photo-effect').forEach(photo => photo.classList.remove('is-photo-hover'));
         if (!current) return;
         const bounds = current.getBoundingClientRect();
         page.querySelectorAll('.text').forEach(text => {
           const r = text.getBoundingClientRect();
-          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) text.classList.add('card-hover');
+          if (!isTextInCard(r,bounds)) return;
+          text.classList.add('card-hover');
+          if (/^\[[^\]]+\]$/.test(text.textContent.trim())) {
+            text.style.transform = `translateY(${bounds.bottom-r.bottom-20}px)`;
+            text.classList.add('card-bottom-text');
+          }
         });
+        const title = [...page.querySelectorAll('.text.card-hover')]
+          .filter(text => getComputedStyle(text).fontFamily === 'Merriweather')
+          .sort((a,b) => a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+        if (title) {
+          const titleBounds = title.getBoundingClientRect();
+          const availableWidth = bounds.right-titleBounds.left;
+          if (titleBounds.width > availableWidth) title.style.width = `${availableWidth}px`;
+          title.style.transform = `translateY(${bounds.top-titleBounds.top}px)`;
+          title.classList.add('card-top-text');
+        }
         page.querySelectorAll('.photo-effect').forEach(photo => {
           const r = photo.getBoundingClientRect();
           if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) photo.classList.add('is-photo-hover');
