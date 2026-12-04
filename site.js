@@ -194,54 +194,130 @@
   };
   initGalleryDeck();
   const initServiceDrum = () => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {};
-    const page = document.querySelector('.page-index .adaptive:not([style*="display: none"])');
-    const active = () => [...document.querySelectorAll('.page-index .adaptive')].find(el => getComputedStyle(el).display !== 'none');
-    const names = ['Противоаварийные мероприятия','Обследования и исследования','Проектирование (стадии','Строительство и реставрация','Согласование документации','Ввод в эксплуатацию'];
-    let groups = [];
-    const measure = () => {
-      const current = active();
-      groups = [];
-      if (!current) return;
-      const texts = [...current.querySelectorAll('.text')];
-      const title = texts.find(el => el.textContent.trim() === 'Реставрационные услуги');
-      if (!title) return;
-      const titleY = Number.parseFloat(title.style.top);
-      names.forEach(name => {
-        const heading = texts.find(el => el.textContent.replaceAll('\u00a0',' ').startsWith(name));
-        if (!heading) return;
-        const y = Number.parseFloat(heading.style.top);
-        const desc = texts.find(el => el !== heading && Number.parseFloat(el.style.top) > y && Number.parseFloat(el.style.top) < y + 100 && Math.abs(Number.parseFloat(el.style.left) - Number.parseFloat(heading.style.left)) < 120);
-        [heading,desc].filter(Boolean).forEach(el => el.classList.add('service-item'));
-        groups.push({heading,desc,y,titleY});
-      });
+    const services = [
+      { title:'Противоаварийные мероприятия', description:'Разработка проектов неотложного сохранения зданий.', image:'e545848632374e05a144e5962dac7669fbe7151e.webp' },
+      { title:'Обследования и исследования', description:'Комплексное обследование зданий и сооружений.', image:'5a8c0cf0674ac5fc29526bd7075f3a765f149bf7.webp' },
+      { title:'Проектирование (стадии «П» и «Р»)', description:'Проектная и рабочая документация для реставрации.', image:'d9923b95b0c1b7db15dc42ddedddad0774abe13c.webp' },
+      { title:'Строительство и реставрация', description:'Включая работы с предметами декоративно-прикладного искусства.', image:'729711f2b4df7e874e2c36ef7476fd3617f4634b.webp' },
+      { title:'Согласование документации', description:'Согласование проектной и отчётной документации с надзорными органами.', image:'8613918bba016c39bbc197be2180b89d602dded7.webp' },
+      { title:'Ввод в эксплуатацию', description:'Сдача зданий и сооружений под ключ.', image:'a12c0683979194de8bc458f01cd6eb2470580e1f.webp' },
+    ];
+    const geometry = {
+      v1400:{left:50,top:2873,width:1300,height:773},
+      v1024:{left:50,top:3033,width:924,height:622},
+      v768:{left:20,top:2607,width:728,height:622},
+      v390:{left:22,top:2725,width:350,height:681},
     };
-    let ticking = false;
-    const render = () => {
-      ticking = false;
-      const current = active();
-      if (!current || !groups.length) return;
-      const title = [...current.querySelectorAll('.text')].find(el => el.textContent.trim() === 'Реставрационные услуги');
-      if (!title) return;
-      const start = innerHeight * .82;
-      const progress = Math.max(0,Math.min(1,(start-title.getBoundingClientRect().top)/(innerHeight*.95)));
-      const travel = progress * Math.min(180,innerHeight*.22);
-      groups.forEach((group,index) => {
-        const normalized = (index-(groups.length-1)/2)/Math.max(1,groups.length-1);
-        const curve = Math.cos(normalized*Math.PI) * 22 * progress;
-        const scale = 1 - Math.abs(normalized) * .1 * progress;
-        const edgeFade = Math.max(0,Math.min(1,(group.y-travel-group.titleY-10)/25));
-        const opacity = (1 - Math.abs(normalized) * .48 * progress) * edgeFade;
-        [group.heading,group.desc].filter(Boolean).forEach(el => {
-          el.style.transform = `translate(${curve}px,${-travel}px) scale(${scale})`;
-          el.style.opacity = opacity;
+    const controllers = [];
+    document.querySelectorAll('.page-index .adaptive').forEach(root => {
+      const version = Object.keys(geometry).find(name => root.classList.contains(name));
+      if (!version) return;
+      const drum = document.createElement('section');
+      drum.className = `node service-drum service-drum-${version}`;
+      drum.setAttribute('aria-label','Реставрационные услуги. Прокручивайте список колёсиком мыши или используйте стрелки.');
+      Object.assign(drum.style, Object.fromEntries(Object.entries(geometry[version]).map(([key,value]) => [key,`${value}px`])));
+      drum.innerHTML = `
+        <div class="service-drum-media">
+          ${services.map((service,index) => `<div class="service-drum-photo photo-effect" role="img" aria-label="${service.title}" aria-hidden="${index !== 0}" data-photo-index="${index}" style="--photo-image:url('assets/${service.image}')"></div>`).join('')}
+        </div>
+        <div class="service-drum-wheel" role="listbox" aria-label="Услуги">
+          ${services.map((service,index) => `<button class="service-drum-item" type="button" role="option" aria-selected="${index === 0}" data-service-index="${index}"><span class="service-drum-title">${service.title}</span><span class="service-drum-description">${service.description}</span></button>`).join('')}
+        </div>
+        <span class="service-drum-live" aria-live="polite"></span>`;
+      root.append(drum);
+      const wheel = drum.querySelector('.service-drum-wheel');
+      const items = [...drum.querySelectorAll('.service-drum-item')];
+      const photos = [...drum.querySelectorAll('.service-drum-photo')];
+      const live = drum.querySelector('.service-drum-live');
+      let active = 0;
+      let wheelAccumulator = 0;
+      let wheelLocked = false;
+      let wheelTimer = 0;
+      let dragStart = null;
+      let dragged = false;
+      let suppressClickUntil = 0;
+      const render = (focusActive = false) => {
+        const step = Number.parseFloat(getComputedStyle(wheel).getPropertyValue('--service-step')) || 100;
+        items.forEach((item,index) => {
+          let offset = (index-active+services.length)%services.length;
+          if (offset > services.length/2) offset -= services.length;
+          const distance = Math.abs(offset);
+          const opacity = distance === 0 ? 1 : distance === 1 ? .24 : distance === 2 ? .075 : 0;
+          item.style.transform = `translateY(-50%) translateY(${offset*step}px) rotateX(${-offset*28}deg) scale(${1-Math.min(distance*.055,.16)})`;
+          item.style.opacity = opacity;
+          item.style.filter = `blur(${distance === 0 ? 0 : distance === 1 ? 2.2 : 4.5}px)`;
+          item.style.zIndex = String(10-distance);
+          item.style.visibility = distance > 2 ? 'hidden' : 'visible';
+          item.style.pointerEvents = distance > 2 ? 'none' : 'auto';
+          item.tabIndex = index === active ? 0 : -1;
+          item.setAttribute('aria-selected',String(index === active));
+          item.classList.toggle('is-active',index === active);
+          photos[index].classList.toggle('is-active',index === active);
+          photos[index].setAttribute('aria-hidden',String(index !== active));
         });
+        drum.dataset.activeIndex = String(active);
+        drum.dataset.activeService = services[active].title;
+        live.textContent = `${services[active].title}. ${services[active].description}`;
+        if (focusActive) items[active].focus({preventScroll:true});
+      };
+      const select = (index,focusActive = false) => {
+        active = (index+services.length)%services.length;
+        render(focusActive);
+      };
+      const move = (direction,focusActive = false) => select(active+direction,focusActive);
+      items.forEach((item,index) => item.addEventListener('click',() => {
+        if (performance.now() < suppressClickUntil) return;
+        select(index);
+      }));
+      drum.addEventListener('wheel',event => {
+        event.preventDefault();
+        clearTimeout(wheelTimer);
+        if (wheelLocked) {
+          wheelTimer = setTimeout(() => { wheelLocked = false; wheelAccumulator = 0; },180);
+          return;
+        }
+        wheelAccumulator += event.deltaY;
+        if (Math.abs(wheelAccumulator) >= 18) {
+          move(wheelAccumulator > 0 ? 1 : -1);
+          wheelAccumulator = 0;
+          wheelLocked = true;
+        }
+        wheelTimer = setTimeout(() => { wheelLocked = false; wheelAccumulator = 0; },180);
+      },{passive:false});
+      drum.addEventListener('keydown',event => {
+        if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
+        event.preventDefault();
+        if (event.key === 'Home') select(0,true);
+        else if (event.key === 'End') select(services.length-1,true);
+        else move(event.key === 'ArrowDown' ? 1 : -1,true);
       });
-    };
-    const onScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(render); } };
-    measure();
-    addEventListener('scroll',onScroll,{passive:true});
-    return () => { measure(); render(); };
+      drum.addEventListener('pointerdown',event => {
+        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        dragStart = {y:event.clientY,id:event.pointerId};
+        dragged = false;
+        drum.setPointerCapture(event.pointerId);
+        drum.classList.add('is-dragging');
+      });
+      drum.addEventListener('pointermove',event => {
+        if (!dragStart || dragged || event.pointerId !== dragStart.id) return;
+        const distance = event.clientY-dragStart.y;
+        if (Math.abs(distance) < 42) return;
+        dragged = true;
+        move(distance < 0 ? 1 : -1);
+        suppressClickUntil = performance.now()+350;
+      });
+      const endDrag = event => {
+        if (!dragStart || event.pointerId !== dragStart.id) return;
+        dragStart = null;
+        drum.classList.remove('is-dragging');
+        if (drum.hasPointerCapture(event.pointerId)) drum.releasePointerCapture(event.pointerId);
+      };
+      drum.addEventListener('pointerup',endDrag);
+      drum.addEventListener('pointercancel',endDrag);
+      controllers.push({render});
+      render();
+    });
+    return () => controllers.forEach(controller => controller.render());
   };
   const updateServiceDrum = initServiceDrum();
   const fitMobile = () => {
