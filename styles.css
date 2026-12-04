@@ -66,8 +66,12 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .n609_3619{left:808px!important}.n609_4124{left:582px!important}
 .russia-map{pointer-events:none}
 .russia-map img{display:block;width:100%;height:100%;object-fit:contain}
-.photo-effect{background-image:var(--photo-image)!important;filter:sepia(.62) saturate(.58) contrast(.92) brightness(1.06);overflow:hidden}
-.photo-effect::after{content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/grain.svg') repeat;background-size:180px;opacity:.16;mix-blend-mode:soft-light;z-index:1}
+.photo-effect{background-image:var(--photo-image)!important;filter:none;overflow:hidden}
+.photo-effect::after{content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/grain.svg') repeat;background-size:180px;opacity:0;mix-blend-mode:soft-light;z-index:1}
+.photo-effect.project-card-photo,.page-projects .photo-effect{filter:sepia(.62) saturate(.58) contrast(.92) brightness(1.06)}
+.photo-effect.project-card-photo::after,.page-projects .photo-effect::after,.photo-effect.gallery-card::after{opacity:.16}
+.node[style*="solid rgba(0,0,0,1)"]{border-width:1px!important;border-color:#dedede!important}
+.rectangle[style*="background-color:rgba(141,141,141,1)"],.rectangle[style*="background-color:rgba(0,0,0,0.4)"]{background-color:#dedede!important}
 .page-index .project-card{background-color:transparent!important}
 .page-index .project-card-text{color:#000!important}
 .text[data-name="Заказчик:"],.text[data-name="Адрес:"],.text[data-name="Работы:"],.text[data-name="Требования:"],.text[data-name="Место работы:"],.text[data-name="Занятость:"],.text[data-name="15.10.2025"],.text[data-name="02.09.2025"],.text[data-name="20.07.2025"],.text[data-name="12.05.2025"],.text[data-name="28.03.2025"],.text[data-name="10.02.2025"],.text[data-name="18.12.2024"]{color:rgba(0,0,0,.5)!important}
