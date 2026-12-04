@@ -17,6 +17,21 @@
     menu.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
     document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMenu(); });
   }
+  const prepareProjectTexts = () => {
+    document.querySelectorAll('.page-index .adaptive').forEach(page => {
+      page.querySelectorAll('.project-card-text').forEach(text => text.classList.remove('project-card-text'));
+      if (getComputedStyle(page).display === 'none') return;
+      const texts = [...page.querySelectorAll('.text')];
+      page.querySelectorAll('.project-card').forEach(card => {
+        const bounds = card.getBoundingClientRect();
+        texts.forEach(text => {
+          const r = text.getBoundingClientRect();
+          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) text.classList.add('project-card-text');
+        });
+      });
+    });
+  };
+  prepareProjectTexts();
   if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
     document.addEventListener('pointermove', event => {
       document.querySelectorAll('.adaptive').forEach(page => {
@@ -28,14 +43,14 @@
         });
         page.querySelectorAll('.project-card').forEach(card => card.classList.toggle('is-hover', card === current));
         page.querySelectorAll('.text').forEach(text => text.classList.remove('card-hover'));
-        page.querySelectorAll('.has-photo-wash').forEach(photo => photo.classList.remove('is-photo-hover'));
+        page.querySelectorAll('.photo-effect').forEach(photo => photo.classList.remove('is-photo-hover'));
         if (!current) return;
         const bounds = current.getBoundingClientRect();
         page.querySelectorAll('.text').forEach(text => {
           const r = text.getBoundingClientRect();
           if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) text.classList.add('card-hover');
         });
-        page.querySelectorAll('.has-photo-wash').forEach(photo => {
+        page.querySelectorAll('.photo-effect').forEach(photo => {
           const r = photo.getBoundingClientRect();
           if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) photo.classList.add('is-photo-hover');
         });
@@ -121,7 +136,7 @@
           const translateY = distance * 4 + pointerY * distance * 2;
           const translateZ = distance * -45;
           el.style.transform = `perspective(1000px) translateY(${translateY}px) translateZ(${translateZ}px) rotateY(${rotateY}deg) rotateX(${rotateX}deg) rotateZ(${rotateZ}deg)`;
-          el.style.filter = `blur(${Math.max(0,distance-.7)*.8}px) brightness(${1-distance*.055})`;
+          el.style.filter = `blur(${Math.max(0,distance-.7)*.8}px) brightness(${1-distance*.055}) sepia(.62) saturate(.58) contrast(.92) brightness(1.06)`;
           el.style.opacity = String(1-distance*.06);
           el.style.zIndex = String(10-distance);
           el.dataset.position = position;
@@ -218,7 +233,7 @@
     }
     closeMenu();
   };
-  addEventListener('resize', () => { fitMobile(); loadMap(); updateServiceDrum(); }, { passive: true });
+  addEventListener('resize', () => { fitMobile(); loadMap(); updateServiceDrum(); prepareProjectTexts(); }, { passive: true });
   fitMobile();
   loadMap();
 })();
