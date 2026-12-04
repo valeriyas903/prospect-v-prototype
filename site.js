@@ -212,27 +212,35 @@
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
       const version = Object.keys(geometry).find(name => root.classList.contains(name));
       if (!version) return;
+      const simple = version === 'v768';
+      const showControls = version === 'v1400' || version === 'v1024';
       const drum = document.createElement('section');
-      drum.className = `node service-drum service-drum-${version}`;
+      drum.className = `node service-drum service-drum-${version}${simple ? ' is-simple' : ''}`;
       drum.setAttribute('aria-label','Реставрационные услуги. Прокручивайте список колёсиком мыши или используйте стрелки.');
       Object.assign(drum.style, Object.fromEntries(Object.entries(geometry[version]).map(([key,value]) => [key,`${value}px`])));
       drum.innerHTML = `
-        <div class="service-drum-media">
+        ${simple ? '' : `<div class="service-drum-media">
           ${services.map((service,index) => `<div class="service-drum-photo photo-effect" role="img" aria-label="${service.title}" aria-hidden="${index !== 0}" data-photo-index="${index}" style="--photo-image:url('assets/${service.image}')"></div>`).join('')}
-        </div>
+        </div>`}
         <div class="service-drum-wheel" role="listbox" aria-label="Услуги">
           ${services.map((service,index) => `<button class="service-drum-item" type="button" role="option" aria-selected="${index === 0}" data-service-index="${index}"><span class="service-drum-title">${service.title}</span><span class="service-drum-description">${service.description}</span></button>`).join('')}
         </div>
+        ${showControls ? `<div class="service-drum-controls">
+          <span class="service-drum-hint"><span class="service-drum-hint-icon" aria-hidden="true">↕</span><span>Крутите колёсиком<br>или&nbsp;используйте стрелки</span></span>
+          <span class="service-drum-progress" aria-hidden="true"><span class="service-drum-current">01</span> / 06</span>
+          <button class="service-drum-arrow" type="button" data-service-direction="-1" aria-label="Предыдущая услуга">↑</button>
+          <button class="service-drum-arrow" type="button" data-service-direction="1" aria-label="Следующая услуга">↓</button>
+        </div>` : ''}
         <span class="service-drum-live" aria-live="polite"></span>`;
       root.append(drum);
       const wheel = drum.querySelector('.service-drum-wheel');
       const items = [...drum.querySelectorAll('.service-drum-item')];
       const photos = [...drum.querySelectorAll('.service-drum-photo')];
+      const controls = [...drum.querySelectorAll('[data-service-direction]')];
+      const current = drum.querySelector('.service-drum-current');
       const live = drum.querySelector('.service-drum-live');
       let active = 0;
       let wheelAccumulator = 0;
-      let wheelLocked = false;
-      let wheelTimer = 0;
       let dragStart = null;
       let dragged = false;
       let suppressClickUntil = 0;
@@ -242,21 +250,31 @@
           let offset = (index-active+services.length)%services.length;
           if (offset > services.length/2) offset -= services.length;
           const distance = Math.abs(offset);
-          const opacity = distance === 0 ? 1 : distance === 1 ? .24 : distance === 2 ? .075 : 0;
-          item.style.transform = `translateY(-50%) translateY(${offset*step}px) rotateX(${-offset*28}deg) scale(${1-Math.min(distance*.055,.16)})`;
-          item.style.opacity = opacity;
-          item.style.filter = `blur(${distance === 0 ? 0 : distance === 1 ? 2.2 : 4.5}px)`;
-          item.style.zIndex = String(10-distance);
-          item.style.visibility = distance > 2 ? 'hidden' : 'visible';
-          item.style.pointerEvents = distance > 2 ? 'none' : 'auto';
+          if (simple) {
+            item.style.transform = 'none';
+            item.style.opacity = index === active ? '1' : '.42';
+            item.style.zIndex = 'auto';
+            item.style.visibility = 'visible';
+            item.style.pointerEvents = 'auto';
+          } else {
+            const opacity = distance === 0 ? 1 : distance === 1 ? .24 : distance === 2 ? .075 : 0;
+            item.style.transform = `translateY(-50%) translateY(${offset*step}px) rotateX(${-offset*28}deg) scale(${1-Math.min(distance*.055,.16)})`;
+            item.style.opacity = opacity;
+            item.style.zIndex = String(10-distance);
+            item.style.visibility = distance > 2 ? 'hidden' : 'visible';
+            item.style.pointerEvents = distance > 2 ? 'none' : 'auto';
+          }
           item.tabIndex = index === active ? 0 : -1;
           item.setAttribute('aria-selected',String(index === active));
           item.classList.toggle('is-active',index === active);
-          photos[index].classList.toggle('is-active',index === active);
-          photos[index].setAttribute('aria-hidden',String(index !== active));
+          if (photos[index]) {
+            photos[index].classList.toggle('is-active',index === active);
+            photos[index].setAttribute('aria-hidden',String(index !== active));
+          }
         });
         drum.dataset.activeIndex = String(active);
         drum.dataset.activeService = services[active].title;
+        if (current) current.textContent = String(active+1).padStart(2,'0');
         live.textContent = `${services[active].title}. ${services[active].description}`;
         if (focusActive) items[active].focus({preventScroll:true});
       };
@@ -269,20 +287,14 @@
         if (performance.now() < suppressClickUntil) return;
         select(index);
       }));
+      controls.forEach(button => button.addEventListener('click',() => move(Number(button.dataset.serviceDirection),true)));
       drum.addEventListener('wheel',event => {
         event.preventDefault();
-        clearTimeout(wheelTimer);
-        if (wheelLocked) {
-          wheelTimer = setTimeout(() => { wheelLocked = false; wheelAccumulator = 0; },180);
-          return;
-        }
         wheelAccumulator += event.deltaY;
-        if (Math.abs(wheelAccumulator) >= 18) {
-          move(wheelAccumulator > 0 ? 1 : -1);
-          wheelAccumulator = 0;
-          wheelLocked = true;
-        }
-        wheelTimer = setTimeout(() => { wheelLocked = false; wheelAccumulator = 0; },180);
+        if (Math.abs(wheelAccumulator) < 50) return;
+        const direction = wheelAccumulator > 0 ? 1 : -1;
+        wheelAccumulator = 0;
+        move(direction);
       },{passive:false});
       drum.addEventListener('keydown',event => {
         if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
@@ -292,7 +304,7 @@
         else move(event.key === 'ArrowDown' ? 1 : -1,true);
       });
       drum.addEventListener('pointerdown',event => {
-        if (event.pointerType === 'mouse' && event.button !== 0) return;
+        if ((event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('.service-drum-controls')) return;
         dragStart = {y:event.clientY,id:event.pointerId};
         dragged = false;
         drum.setPointerCapture(event.pointerId);
