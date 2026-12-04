@@ -72,6 +72,8 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .photo-effect.project-card-photo::after,.page-projects .photo-effect::after,.photo-effect.gallery-card::after{opacity:.16}
 .node[style*="solid rgba(0,0,0,1)"]{border-width:1px!important;border-color:#dedede!important}
 .rectangle[style*="background-color:rgba(141,141,141,1)"],.rectangle[style*="background-color:rgba(0,0,0,0.4)"]{background-color:#dedede!important}
+.page-index .v1400 .n609_2864::after,.page-index .v1400 .n609_2885::after,.page-index .v1024 .n609_3661::after,.page-index .v1024 .n609_3684::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:#dedede;pointer-events:none}
+.page-index .v1400 .n609_2885::after,.page-index .v1024 .n609_3684::after{left:50px;right:50px}
 .page-index .project-card{background-color:transparent!important}
 .page-index .project-card-text{color:#000!important}
 .text[data-name="Заказчик:"],.text[data-name="Адрес:"],.text[data-name="Работы:"],.text[data-name="Требования:"],.text[data-name="Место работы:"],.text[data-name="Занятость:"],.text[data-name="15.10.2025"],.text[data-name="02.09.2025"],.text[data-name="20.07.2025"],.text[data-name="12.05.2025"],.text[data-name="28.03.2025"],.text[data-name="10.02.2025"],.text[data-name="18.12.2024"]{color:rgba(0,0,0,.5)!important}
