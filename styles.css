@@ -15,6 +15,7 @@ body{margin:0;min-width:320px;background:#fff;color:#000;font-family:Geist,Arial
 .text span{white-space:pre-wrap}
 a.text{cursor:pointer;color:inherit}
 .hero-title{mix-blend-mode:difference;z-index:3}
+.v1400 .hero-title,.v1400 .hero-title span{line-height:46px!important}
 .service-item{will-change:transform,opacity;transform-origin:left top}
 .gallery-card{transform-origin:50% 50%;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,left,top,filter;box-shadow:0 14px 30px rgba(0,0,0,.08);transition:left .65s cubic-bezier(.22,1,.36,1),top .65s cubic-bezier(.22,1,.36,1),width .65s cubic-bezier(.22,1,.36,1),height .65s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),filter .45s,opacity .45s}
 .gallery-control{cursor:pointer;z-index:20;touch-action:manipulation}
