@@ -28,11 +28,16 @@
         });
         page.querySelectorAll('.project-card').forEach(card => card.classList.toggle('is-hover', card === current));
         page.querySelectorAll('.text').forEach(text => text.classList.remove('card-hover'));
+        page.querySelectorAll('.has-photo-wash').forEach(photo => photo.classList.remove('is-photo-hover'));
         if (!current) return;
         const bounds = current.getBoundingClientRect();
         page.querySelectorAll('.text').forEach(text => {
           const r = text.getBoundingClientRect();
-          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1) text.classList.add('card-hover');
+          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) text.classList.add('card-hover');
+        });
+        page.querySelectorAll('.has-photo-wash').forEach(photo => {
+          const r = photo.getBoundingClientRect();
+          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) photo.classList.add('is-photo-hover');
         });
       });
     });

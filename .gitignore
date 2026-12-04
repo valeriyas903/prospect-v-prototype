@@ -9,3 +9,5 @@ interactions.mjs
 rasterize.mjs
 service-check.mjs
 gallery-check.mjs
+audit_source.py
+layout-audit.mjs
