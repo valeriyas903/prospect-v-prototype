@@ -44,5 +44,15 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .photo-effect::after{content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/grain.svg') repeat;background-size:180px;opacity:.16;mix-blend-mode:soft-light;z-index:1}
 .page-index .project-card{background-color:transparent!important}
 .page-index .project-card-text{color:#000!important}
-@media(hover:hover) and (pointer:fine){.button-text:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}.project-card{transition:background-color .2s}.project-card.is-hover{background-color:#181818!important;box-shadow:0 -20px 0 #181818}.text.card-hover,.text.card-hover span{color:#fff!important}.page-index .project-card.is-hover{background-color:#181818!important;box-shadow:0 -20px 0 #181818}.page-index .project-card-text.card-hover,.page-index .project-card-text.card-hover span{color:#fff!important}.photo-effect:hover,.photo-effect.is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}.photo-effect:hover::after,.photo-effect.is-photo-hover::after{opacity:0}}
+@media(hover:hover) and (pointer:fine){
+.button-text:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.project-card{transition:background-color .2s}
+.project-card.is-hover{z-index:0;background-color:transparent!important}
+.project-card.is-hover::before{content:"";position:absolute;z-index:-1;pointer-events:none;background:#181818;top:var(--hover-top,-20px);right:var(--hover-right,0px);bottom:var(--hover-bottom,0px);left:var(--hover-left,0px)}
+.text.card-hover,.text.card-hover span{color:#fff!important}
+.page-index .project-card.is-hover{background-color:transparent!important}
+.page-index .project-card-text.card-hover,.page-index .project-card-text.card-hover span{color:#fff!important}
+.photo-effect:hover,.photo-effect.is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}
+.photo-effect:hover::after,.photo-effect.is-photo-hover::after{opacity:0}
+}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.project-card .text,.menu-toggle span,.gallery-card{transition:none}}

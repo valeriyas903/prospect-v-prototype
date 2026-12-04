@@ -41,39 +41,31 @@
     document.addEventListener('pointermove', event => {
       document.querySelectorAll('.adaptive').forEach(page => {
         if (getComputedStyle(page).display === 'none') return;
+        const pageBounds = page.getBoundingClientRect();
         let current = null;
         page.querySelectorAll('.project-card').forEach(card => {
           const r = card.getBoundingClientRect();
-          if (event.clientX >= r.left && event.clientX <= r.right && event.clientY >= r.top - 20 && event.clientY <= r.bottom) current = card;
+          if (event.clientX >= pageBounds.left && event.clientX <= pageBounds.right && event.clientY >= r.top - 20 && event.clientY <= r.bottom + 20) current = card;
         });
         page.querySelectorAll('.project-card').forEach(card => card.classList.toggle('is-hover', card === current));
-        page.querySelectorAll('.text.card-bottom-text,.text.card-top-text').forEach(text => {
-          text.style.transform = '';
-          text.style.width = '';
-          text.classList.remove('card-bottom-text','card-top-text');
-        });
         page.querySelectorAll('.text').forEach(text => text.classList.remove('card-hover'));
         page.querySelectorAll('.photo-effect').forEach(photo => photo.classList.remove('is-photo-hover'));
         if (!current) return;
         const bounds = current.getBoundingClientRect();
+        const textBounds = [];
         page.querySelectorAll('.text').forEach(text => {
           const r = text.getBoundingClientRect();
           if (!isTextInCard(r,bounds)) return;
           text.classList.add('card-hover');
-          if (/^\[[^\]]+\]$/.test(text.textContent.trim())) {
-            text.style.transform = `translateY(${bounds.bottom-r.bottom-20}px)`;
-            text.classList.add('card-bottom-text');
-          }
+          textBounds.push(r);
         });
-        const title = [...page.querySelectorAll('.text.card-hover')]
-          .filter(text => getComputedStyle(text).fontFamily === 'Merriweather')
-          .sort((a,b) => a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
-        if (title) {
-          const titleBounds = title.getBoundingClientRect();
-          const availableWidth = bounds.right-titleBounds.left;
-          if (titleBounds.width > availableWidth) title.style.width = `${availableWidth}px`;
-          title.style.transform = `translateY(${bounds.top-titleBounds.top}px)`;
-          title.classList.add('card-top-text');
+        if (textBounds.length) {
+          const contentTop = Math.min(...textBounds.map(r => r.top));
+          const contentBottom = Math.max(...textBounds.map(r => r.bottom));
+          current.style.setProperty('--hover-top', `${contentTop-bounds.top-20}px`);
+          current.style.setProperty('--hover-bottom', `${bounds.bottom-contentBottom-20}px`);
+          current.style.setProperty('--hover-left', `${pageBounds.left-bounds.left}px`);
+          current.style.setProperty('--hover-right', `${bounds.right-pageBounds.right}px`);
         }
         page.querySelectorAll('.photo-effect').forEach(photo => {
           const r = photo.getBoundingClientRect();
