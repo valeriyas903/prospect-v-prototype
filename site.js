@@ -206,7 +206,7 @@
       v1400:{left:50,top:2873,width:1300,height:773},
       v1024:{left:50,top:3033,width:924,height:622},
       v768:{left:20,top:2607,width:728,height:622},
-      v390:{left:22,top:2725,width:350,height:681},
+      v390:{left:22,top:2698,width:350,height:708},
     };
     const controllers = [];
     document.querySelectorAll('.page-index .adaptive').forEach(root => {

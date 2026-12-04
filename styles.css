@@ -124,4 +124,36 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .photo-effect:hover,.photo-effect.is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}
 .photo-effect:hover::after,.photo-effect.is-photo-hover::after{opacity:0}
 }
+/* Единый ритм подзаголовков: 32 / 28 / 20 / 16 px до содержимого секции. */
+.v1400 .n609_2795{top:2158px!important}
+.v1400 .n609_2831{top:2825px!important}
+.v1400 .n609_2936{top:5049px!important}
+.v1400 .n609_2947,.v1400 .n609_2948,.v1400 .n609_2949{top:5699px!important}
+.v1400 .n609_3165,.v1400 .n609_3166,.v1400 .n609_3167{top:8282px!important}
+.v1024 .n609_3382{top:900px!important}
+.v1024 .n609_3402{top:2098px!important}
+.v1024 .n609_3421{top:2989px!important}
+.v1024 .n609_3467{top:5082px!important}
+.v1024 .n609_3478,.v1024 .n609_3479,.v1024 .n609_3480{top:5570px!important}
+.v1024 .n609_3617,.v1024 .n609_3618,.v1024 .n609_3619{top:7769px!important}
+.v768 .n609_3906{top:755px!important}
+.v768 .n609_3908{top:791px!important}
+.v390 .n609_4451{top:909px!important}
+.v390 .n609_4464{top:2066px!important}
+.v390 .n609_4512{top:3470px!important}
+.v390 .n609_4616{top:5542px!important}
+.v390 .n609_4680{top:7203px!important}
+/* Первый текстовый ряд совпадает с линией секции; внутренний ритм списков сохранён. */
+.v1400 :where(.n609_2953,.n609_2953~.node):not(.n609_3076):not(.n609_3076~.node){translate:0 -21px}
+.v1024 :where(.n609_3484,.n609_3484~.node):not(.n609_3528):not(.n609_3528~.node){translate:0 -21px}
+.v768 :where(.n609_4059,.n609_4059~.node):not(.n609_4112):not(.n609_4112~.node){translate:0 -21px}
+.v390 :where(.n609_4581,.n609_4581~.node):not(.n609_4621):not(.n609_4621~.node){translate:0 -21px}
+.v1400 :where(.n609_3170,.n609_3170~.node):not(.n609_3206):not(.n609_3206~.node){translate:0 -18px}
+.v1024 :where(.n609_3622,.n609_3622~.node):not(.n609_3658):not(.n609_3658~.node){translate:0 -18px}
+.v768 :where(.n609_4127,.n609_4127~.node):not(.n609_4176):not(.n609_4176~.node){translate:0 -11px}
+.v390 :where(.n609_4631,.n609_4631~.node):not(.n609_4681):not(.n609_4681~.node){translate:0 -11px}
+.v1400 .n609_3164,.v1400 .n609_3171{translate:0 -1px!important}
+.v1024 .n609_3623,.v768 .n609_4128,.v390 .n609_4632{translate:0 0!important}
+.v390 .n609_4513,.v390 :where(.n609_4517,.n609_4517~.node):not(.n609_4580):not(.n609_4580~.node){translate:0 -21px}
+.v390 .n609_4519,.v390 .n609_4616,.v390 .n609_4680{translate:0 0!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.project-card .text,.menu-toggle span,.gallery-card{transition:none}}
