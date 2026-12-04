@@ -23,21 +23,28 @@
     return centerX >= bounds.left - 1 && centerX <= bounds.right + 1 && centerY >= bounds.top - 1 && centerY <= bounds.bottom + 1;
   };
   const prepareProjectTexts = () => {
-    document.querySelectorAll('.page-index .adaptive').forEach(page => {
+    document.querySelectorAll('.adaptive').forEach(page => {
       page.querySelectorAll('.project-card-text').forEach(text => text.classList.remove('project-card-text'));
+      page.querySelectorAll('.project-card-photo').forEach(photo => photo.classList.remove('project-card-photo'));
       if (getComputedStyle(page).display === 'none') return;
+      const isIndex = Boolean(page.closest('.page-index'));
       const texts = [...page.querySelectorAll('.text')];
+      const photos = [...page.querySelectorAll('.photo-effect')];
       page.querySelectorAll('.project-card').forEach(card => {
         const bounds = card.getBoundingClientRect();
-        texts.forEach(text => {
+        if (isIndex) texts.forEach(text => {
           const r = text.getBoundingClientRect();
           if (isTextInCard(r,bounds)) text.classList.add('project-card-text');
+        });
+        photos.forEach(photo => {
+          const r = photo.getBoundingClientRect();
+          if (r.top >= bounds.top - 1 && r.bottom <= bounds.bottom + 1 && r.left >= bounds.left - 1 && r.right <= bounds.right + 1) photo.classList.add('project-card-photo');
         });
       });
     });
   };
   prepareProjectTexts();
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+  if (matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)').matches) {
     document.addEventListener('pointermove', event => {
       document.querySelectorAll('.adaptive').forEach(page => {
         if (getComputedStyle(page).display === 'none') return;

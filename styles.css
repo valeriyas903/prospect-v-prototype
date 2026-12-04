@@ -46,6 +46,10 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .page-index .project-card-text{color:#000!important}
 @media(hover:hover) and (pointer:fine){
 .button-text:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.photo-effect:not(.project-card-photo):hover,.photo-effect:not(.project-card-photo).is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}
+.photo-effect:not(.project-card-photo):hover::after,.photo-effect:not(.project-card-photo).is-photo-hover::after{opacity:0}
+}
+@media(hover:hover) and (pointer:fine) and (min-width:900px){
 .project-card{transition:background-color .2s}
 .project-card.is-hover{z-index:0;background-color:transparent!important}
 .project-card.is-hover::before{content:"";position:absolute;z-index:-1;pointer-events:none;background:#181818;top:var(--hover-top,-20px);right:var(--hover-right,0px);bottom:var(--hover-bottom,0px);left:var(--hover-left,0px)}
