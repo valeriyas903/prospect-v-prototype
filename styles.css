@@ -44,6 +44,27 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .photo-effect::after{content:"";position:absolute;inset:0;pointer-events:none;background:url('assets/grain.svg') repeat;background-size:180px;opacity:.16;mix-blend-mode:soft-light;z-index:1}
 .page-index .project-card{background-color:transparent!important}
 .page-index .project-card-text{color:#000!important}
+.text[data-name="Заказчик:"],.text[data-name="Адрес:"],.text[data-name="Работы:"],.text[data-name="Требования:"],.text[data-name="Место работы:"],.text[data-name="Занятость:"],.text[data-name="15.10.2025"],.text[data-name="02.09.2025"],.text[data-name="20.07.2025"],.text[data-name="12.05.2025"],.text[data-name="28.03.2025"],.text[data-name="10.02.2025"],.text[data-name="18.12.2024"]{color:rgba(0,0,0,.5)!important}
+.page-projects .text[data-name="ФИО"],.page-projects .text[data-name="+7"],.n609_3324,.n609_3332,.n609_3873,.n609_3881,.n609_4295,.n609_4303,.n609_4710,.n609_4718{color:rgba(0,0,0,.5)!important}
+.contact-text{color:rgba(255,255,255,.5)!important}
+.page-index .text[data-name="Эл. почта"],.page-index .text[data-name="Введите сообщение"],.page-index .text[data-name="Прикрепить файл"],.n609_3044,.n609_3051,.n609_3123,.n609_3130,.n609_3575,.n609_3582,.n609_4396,.n609_4403,.n609_4752,.n609_4759{color:rgba(255,255,255,.6)!important}
+.v1400 .n609_2779{left:381px!important;width:638px!important}
+.v1024 .n609_3385{top:900px!important;line-height:32px!important}
+.v1024 .n609_3386{left:204px!important;width:638px!important}
+.v768 .n609_3908{top:791px!important;line-height:30px!important}
+.v768 .n609_3909{left:20px!important;width:728px!important}
+.v1400 .n609_2791{left:381px!important;width:638px!important}
+.v1400 .n609_2792{left:381px!important}
+.v1400 .n609_2793{left:972px!important}
+.v1024 .n609_3398{left:204px!important;width:638px!important}
+.v1024 .n609_3399{left:204px!important}
+.v1024 .n609_3400{left:795px!important}
+.v768 .n609_3914{left:20px!important;width:727px!important}
+.v768 .n609_3913{left:559px!important}
+.v768 .n609_3915{left:20px!important}
+.v768 .n609_3916{left:700px!important}
+.v1400 .n609_2792,.v1400 .n609_2793,.v1024 .n609_3399,.v1024 .n609_3400,.v768 .n609_3915,.v768 .n609_3916{display:flex!important;align-items:flex-end!important}
+.v1400 .n609_2792 br,.v1400 .n609_2793 br,.v1024 .n609_3399 br,.v1024 .n609_3400 br,.v768 .n609_3915 br,.v768 .n609_3916 br{display:none}
 @media(hover:hover) and (pointer:fine){
 .button-text:hover{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
 .photo-effect:not(.project-card-photo):hover,.photo-effect:not(.project-card-photo).is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}
