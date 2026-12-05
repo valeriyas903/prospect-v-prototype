@@ -16,7 +16,7 @@ body{margin:0;min-width:320px;background:#fff;color:#000;font-family:Geist;posit
 a.text{cursor:pointer;color:inherit}
 .hero-title{mix-blend-mode:difference;z-index:3}
 .v1400 .hero-title,.v1400 .hero-title span{line-height:46px!important}
-.service-drum{position:absolute;z-index:8;display:grid;align-items:center;background:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.service-drum{position:absolute;z-index:8;display:grid;align-items:center;background:#f4f4f4;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
 .service-drum-v1400{grid-template-columns:600px minmax(0,1fr);gap:90px}
 .service-drum-v1024{grid-template-columns:400px minmax(0,1fr);gap:64px}
 .service-drum-v768{grid-template-columns:minmax(0,1fr)}
@@ -34,7 +34,7 @@ a.text{cursor:pointer;color:inherit}
 .service-drum-item:focus-visible{outline:2px solid #777;outline-offset:8px}
 .service-drum.is-dragging,.service-drum.is-dragging .service-drum-item{cursor:grabbing}
 .service-drum-live{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.service-drum-controls{position:absolute;right:0;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;color:rgba(0,0,0,.5);font-family:'Geist Mono';font-size:12px;line-height:1.4}
+.service-drum-controls{position:absolute;right:24px;top:24px;bottom:auto;z-index:5;display:flex;align-items:center;gap:14px;color:rgba(0,0,0,.5);font-family:'Geist Mono';font-size:12px;line-height:1.4}
 .service-drum-hint{display:flex;align-items:center;gap:9px}
 .service-drum-hint>span:last-child{white-space:nowrap}
 .service-drum-hint-icon{color:#000;font-family:Geist;font-size:22px;line-height:1}
@@ -164,3 +164,6 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.project-card .text,.menu-toggle span,.gallery-card{transition:none}}
 /* На планшете заголовки проектов используют общую ширину и свободную высоту строк. */
 .page-projects .v768 :where(.n609_5875,.n609_5895,.n609_5915,.n609_5935,.n609_5956,.n609_5976,.n609_5996,.n609_6016,.n609_6036,.n609_6057,.n609_6077,.n609_6097,.n609_6118,.n609_6138){width:353px!important;height:auto!important}
+/* Мягкое раскрытие секций без изменения их координат и внутренних анимаций. */
+.section-reveal.is-reveal-pending{opacity:0!important;clip-path:inset(10% 0 10% 0)!important}
+@media(prefers-reduced-motion:reduce){.section-reveal{animation:none!important;opacity:1!important;clip-path:none!important}}

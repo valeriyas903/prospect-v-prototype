@@ -331,6 +331,58 @@
     return () => controllers.forEach(controller => controller.render());
   };
   const updateServiceDrum = initServiceDrum();
+  const initSectionReveals = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const sectionNames = new Set(['Наша история','В цифрах','Реставрационные услуги','Проекты','Галерея','Вакансии','Аккредитации','Новости']);
+    const normalize = value => value.replace(/\s+/g,' ').trim();
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const nodes = entry.target._revealNodes || [];
+        nodes.forEach(node => {
+          const opacity = node._revealTargetOpacity ?? 1;
+          node.classList.remove('is-reveal-pending');
+          node.classList.add('is-revealed');
+          node.dataset.revealed = 'true';
+          const animation = node.animate([
+            {opacity:0,clipPath:'inset(10% 0 10% 0)'},
+            {opacity,clipPath:'inset(0 0 0 0)'},
+          ],{duration:950,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
+          animation.onfinish = () => {
+            animation.cancel();
+            node.classList.remove('section-reveal','is-revealed','is-reveal-pending');
+            delete node._revealTargetOpacity;
+          };
+        });
+        observer.unobserve(entry.target);
+      });
+    },{rootMargin:'0px 0px -12% 0px',threshold:0});
+    document.querySelectorAll('.page-index .adaptive').forEach(root => {
+      const nodes = [...root.querySelectorAll(':scope > .node')];
+      const headings = nodes.filter(node => {
+        const style = getComputedStyle(node);
+        return node.classList.contains('text') && sectionNames.has(normalize(node.textContent)) && style.fontFamily.includes('Merriweather') && Number.parseFloat(style.fontSize) <= 20;
+      }).map(node => ({node,top:Number.parseFloat(node.style.top)})).sort((a,b) => a.top-b.top);
+      const footer = nodes.find(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(node.style.backgroundColor) && Number.parseFloat(node.style.top) > (headings.at(-1)?.top || 0));
+      headings.forEach((heading,index) => {
+        const start = heading.top - 60;
+        const end = index + 1 < headings.length ? headings[index+1].top - 60 : footer ? Number.parseFloat(footer.style.top) : Number.parseFloat(root.style.height);
+        const sectionNodes = nodes.filter(node => {
+          const top = Number.parseFloat(node.style.top);
+          return top >= start && top < end;
+        });
+        if (!sectionNodes.length) return;
+        heading.node.dataset.revealSection = normalize(heading.node.textContent);
+        heading.node._revealNodes = sectionNodes;
+        sectionNodes.forEach(node => {
+          node._revealTargetOpacity = getComputedStyle(node).opacity;
+          node.classList.add('section-reveal','is-reveal-pending');
+        });
+        observer.observe(heading.node);
+      });
+    });
+  };
+  initSectionReveals();
   const fitMobile = () => {
     const page = document.querySelector('.v390');
     if (!page) return;
