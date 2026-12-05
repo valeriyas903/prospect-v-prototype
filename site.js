@@ -212,7 +212,7 @@
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
       const version = Object.keys(geometry).find(name => root.classList.contains(name));
       if (!version) return;
-      const simple = version === 'v768';
+      const simple = version === 'v768' || version === 'v390';
       const showControls = version === 'v1400' || version === 'v1024';
       const drum = document.createElement('section');
       drum.className = `node service-drum service-drum-${version}${simple ? ' is-simple' : ''}`;
@@ -245,6 +245,7 @@
       let suppressClickUntil = 0;
       const render = (focusActive = false) => {
         const step = Number.parseFloat(getComputedStyle(wheel).getPropertyValue('--service-step')) || 100;
+        const filmStep = Number.parseFloat(getComputedStyle(drum).getPropertyValue('--film-step')) || 160;
         items.forEach((item,index) => {
           let offset = (index-active+services.length)%services.length;
           if (offset > services.length/2) offset -= services.length;
@@ -262,6 +263,13 @@
             item.style.zIndex = String(10-distance);
             item.style.visibility = distance > 2 ? 'hidden' : 'visible';
             item.style.pointerEvents = distance > 2 ? 'none' : 'auto';
+            const photo = photos[index];
+            if (photo) {
+              photo.style.transform = `translateY(-50%) translateY(${offset*filmStep}px) rotateX(${-offset*28}deg) scale(${1-Math.min(distance*.055,.16)})`;
+              photo.style.opacity = distance === 0 ? '1' : distance === 1 ? '.28' : distance === 2 ? '.08' : '0';
+              photo.style.zIndex = String(10-distance);
+              photo.style.visibility = distance > 2 ? 'hidden' : 'visible';
+            }
           }
           item.tabIndex = index === active ? 0 : -1;
           item.setAttribute('aria-selected',String(index === active));
@@ -331,6 +339,24 @@
     return () => controllers.forEach(controller => controller.render());
   };
   const updateServiceDrum = initServiceDrum();
+  const initNumberCaptions = () => {
+    const normalize = value => value.replace(/\s+/g,' ').trim();
+    document.querySelectorAll('.page-index .adaptive').forEach(root => {
+      const nodes = [...root.querySelectorAll(':scope > .node')];
+      const numbers = nodes.find(node => node.classList.contains('text') && normalize(node.textContent) === 'В цифрах');
+      const services = nodes.find(node => node.classList.contains('text') && normalize(node.textContent) === 'Реставрационные услуги');
+      if (!numbers || !services) return;
+      const start = Number.parseFloat(numbers.style.top);
+      const end = Number.parseFloat(services.style.top);
+      nodes.forEach(node => {
+        const top = Number.parseFloat(node.style.top);
+        if (!node.classList.contains('text') || top <= start || top >= end) return;
+        if (getComputedStyle(node).fontFamily.includes('Merriweather')) return;
+        node.classList.add('number-caption');
+      });
+    });
+  };
+  initNumberCaptions();
   const initSectionReveals = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
     const sectionNames = new Set(['Наша история','В цифрах','Реставрационные услуги','Проекты','Галерея','Вакансии','Аккредитации','Новости']);
@@ -357,6 +383,16 @@
         observer.unobserve(entry.target);
       });
     },{rootMargin:'0px 0px -12% 0px',threshold:0});
+    const prepare = (trigger,nodes,label) => {
+      if (!trigger || !nodes.length) return;
+      trigger.dataset.revealSection = label;
+      trigger._revealNodes = nodes;
+      nodes.forEach(node => {
+        node._revealTargetOpacity = getComputedStyle(node).opacity;
+        node.classList.add('section-reveal','is-reveal-pending');
+      });
+      observer.observe(trigger);
+    };
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
       const nodes = [...root.querySelectorAll(':scope > .node')];
       const headings = nodes.filter(node => {
@@ -371,16 +407,40 @@
           const top = Number.parseFloat(node.style.top);
           return top >= start && top < end;
         });
-        if (!sectionNodes.length) return;
-        heading.node.dataset.revealSection = normalize(heading.node.textContent);
-        heading.node._revealNodes = sectionNodes;
-        sectionNodes.forEach(node => {
-          node._revealTargetOpacity = getComputedStyle(node).opacity;
-          node.classList.add('section-reveal','is-reveal-pending');
-        });
-        observer.observe(heading.node);
+        prepare(heading.node,sectionNodes,normalize(heading.node.textContent));
       });
     });
+    document.querySelectorAll('.page-projects .adaptive').forEach(root => {
+      const nodes = [...root.querySelectorAll(':scope > .node')];
+      const cards = [...root.querySelectorAll(':scope > .project-card')];
+      if (!cards.length && root.classList.contains('v390')) {
+        cards.push(...nodes.filter(node => node.classList.contains('frame') && Number.parseFloat(node.style.top) >= 200 && Number.parseFloat(node.style.height) >= 500 && Number.parseFloat(node.style.height) <= 800));
+      }
+      cards.forEach((card,index) => {
+        const left = Number.parseFloat(card.style.left);
+        const top = Number.parseFloat(card.style.top);
+        const right = left + Number.parseFloat(card.style.width);
+        const bottom = top + Number.parseFloat(card.style.height);
+        const cardNodes = nodes.filter(node => {
+          const nodeLeft = Number.parseFloat(node.style.left);
+          const nodeTop = Number.parseFloat(node.style.top);
+          const nodeRight = nodeLeft + Number.parseFloat(node.style.width);
+          const nodeHeight = Number.parseFloat(node.style.height);
+          return nodeLeft >= left - 1 && nodeRight <= right + 1 && nodeTop >= top - 1 && nodeTop < bottom + 31 && nodeHeight <= bottom - top + 40;
+        });
+        prepare(card,cardNodes,`Проект ${index+1}`);
+      });
+    });
+    document.querySelectorAll('.vector-page').forEach(root => {
+      const photos = [...root.querySelectorAll(':scope > .raster-photo')];
+      photos.forEach((photo,index) => prepare(photo,[photo],`Фотография ${index+1}`));
+      if (!photos.length) {
+        const page = root.querySelector(':scope > .figma-page');
+        prepare(page,[page].filter(Boolean),'Содержимое страницы');
+      }
+    });
+    const map = document.querySelector('#yandex-map');
+    prepare(map,[map].filter(Boolean),'Карта офисов');
   };
   initSectionReveals();
   const fitMobile = () => {

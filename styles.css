@@ -16,45 +16,45 @@ body{margin:0;min-width:320px;background:#fff;color:#000;font-family:Geist;posit
 a.text{cursor:pointer;color:inherit}
 .hero-title{mix-blend-mode:difference;z-index:3}
 .v1400 .hero-title,.v1400 .hero-title span{line-height:46px!important}
-.service-drum{position:absolute;z-index:8;display:grid;align-items:center;background:#f4f4f4;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
-.service-drum-v1400{grid-template-columns:600px minmax(0,1fr);gap:90px}
-.service-drum-v1024{grid-template-columns:400px minmax(0,1fr);gap:64px}
-.service-drum-v768{grid-template-columns:minmax(0,1fr)}
-.service-drum-media{position:relative;width:100%;aspect-ratio:1;align-self:center;overflow:hidden;background:#eee}
-.service-drum-photo{position:absolute;inset:0;background-position:center top;background-size:cover;opacity:0;transform:scale(1.035);transition:opacity .35s ease,transform .4s cubic-bezier(.22,1,.36,1);will-change:transform,opacity}
-.service-drum-photo.is-active{opacity:1;transform:scale(1);z-index:1}
+.service-drum{--film-step:190px;--film-frame-height:300px;position:absolute;z-index:8;display:grid;align-items:center;background:#181818;color:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none;font-family:'Geist Mono'}
+.service-drum-v1400{grid-template-columns:600px minmax(0,1fr);gap:90px;padding:32px}
+.service-drum-v1024{--film-step:140px;--film-frame-height:220px;grid-template-columns:400px minmax(0,1fr);gap:64px;padding:32px}
+.service-drum-v768,.service-drum-v390{grid-template-columns:minmax(0,1fr)}
+.service-drum-media{position:relative;width:100%;height:100%;align-self:center;overflow:hidden;background:#050505;perspective:900px;transform-style:preserve-3d}
+.service-drum-media::before,.service-drum-media::after,.service-drum.is-simple::before,.service-drum.is-simple::after{content:"";position:absolute;top:0;bottom:0;width:34px;z-index:4;pointer-events:none;background-color:#050505;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='48' viewBox='0 0 28 48'%3E%3Crect x='6' y='10' width='16' height='26' rx='3' fill='%23181818'/%3E%3C/svg%3E");background-size:28px 48px;background-repeat:repeat-y;background-position:center top}
+.service-drum-media::before,.service-drum.is-simple::before{left:0}
+.service-drum-media::after,.service-drum.is-simple::after{right:0}
+.service-drum-photo{position:absolute;left:44px;right:44px;top:50%;height:var(--film-frame-height);background-position:center;background-size:cover;opacity:0;transform-origin:center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
 .service-drum-wheel{--service-step:150px;position:relative;height:100%;min-width:0;perspective:900px;transform-style:preserve-3d}
 .service-drum-v1024 .service-drum-wheel{--service-step:130px}
-.service-drum-item{position:absolute;left:0;top:50%;width:100%;margin:0;padding:0;border:0;background:transparent;color:#000;text-align:left;font-family:Geist;font-weight:400;cursor:pointer;transform-origin:center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease;will-change:transform,opacity}
-.service-drum-title{display:block;font-size:34px;line-height:1.12;letter-spacing:-.035em;text-wrap:balance}
-.service-drum-v1024 .service-drum-title{font-size:30px}
-.service-drum-description{position:absolute;left:0;top:calc(100% + 14px);display:block;width:100%;font-family:'Geist Mono';font-size:15px;line-height:1.45;letter-spacing:0;color:rgba(0,0,0,.55);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .25s;text-wrap:pretty}
+.service-drum-item{position:absolute;left:0;top:50%;width:100%;margin:0;padding:0;border:0;background:transparent;color:#fff;text-align:left;font-family:'Geist Mono';font-weight:400;cursor:pointer;transform-origin:center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease;will-change:transform,opacity}
+.service-drum-title{display:block;font-family:'Geist Mono';font-size:32px;line-height:1.18;letter-spacing:-.035em;text-wrap:balance}
+.service-drum-v1024 .service-drum-title{font-size:28px}
+.service-drum-description{position:absolute;left:0;top:calc(100% + 14px);display:block;width:100%;font-family:'Geist Mono';font-size:15px;line-height:1.45;letter-spacing:0;color:rgba(255,255,255,.68);opacity:0;transform:translateY(-6px);transition:opacity .2s,transform .25s;text-wrap:pretty}
 .service-drum-v1024 .service-drum-description{top:calc(100% + 12px);font-size:14px}
 .service-drum-item.is-active .service-drum-description{opacity:1;transform:translateY(0)}
-.service-drum-item:focus-visible{outline:2px solid #777;outline-offset:8px}
+.service-drum-item:focus-visible{outline:1px solid rgba(255,255,255,.8);outline-offset:8px}
 .service-drum.is-dragging,.service-drum.is-dragging .service-drum-item{cursor:grabbing}
 .service-drum-live{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
-.service-drum-controls{position:absolute;right:24px;top:24px;bottom:auto;z-index:5;display:flex;align-items:center;gap:14px;color:rgba(0,0,0,.5);font-family:'Geist Mono';font-size:12px;line-height:1.4}
+.service-drum-controls{position:absolute;right:24px;top:24px;bottom:auto;z-index:5;display:flex;align-items:center;gap:14px;color:rgba(255,255,255,.68);font-family:'Geist Mono';font-size:12px;line-height:1.4}
 .service-drum-hint{display:flex;align-items:center;gap:9px}
 .service-drum-hint>span:last-child{white-space:nowrap}
-.service-drum-hint-icon{color:#000;font-family:Geist;font-size:22px;line-height:1}
-.service-drum-progress{min-width:48px;color:#000;white-space:nowrap}
-.service-drum-arrow{display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:1px solid #dedede;background:transparent;color:#000;font-family:Geist;font-size:18px;line-height:1;cursor:pointer}
+.service-drum-hint-icon{color:#fff;font-family:'Geist Mono';font-size:22px;line-height:1}
+.service-drum-progress{min-width:48px;color:#fff;white-space:nowrap}
+.service-drum-arrow{display:grid;place-items:center;width:34px;height:34px;margin:0;padding:0;border:1px solid rgba(255,255,255,.28);background:transparent;color:#fff;font-family:'Geist Mono';font-size:18px;line-height:1;cursor:pointer}
 .service-drum-v1024 .service-drum-controls{gap:10px;font-size:11px}
 .service-drum-v1024 .service-drum-arrow{width:32px;height:32px}
-.service-drum-v768 .service-drum-wheel{height:100%;perspective:none;transform-style:flat;display:grid;grid-template-rows:repeat(6,minmax(0,1fr))}
-.service-drum-v768 .service-drum-item{position:relative;left:auto;top:auto;display:flex;align-items:center;min-height:0;border-bottom:1px solid #dedede;transform:none!important;transform-style:flat;backface-visibility:visible;transition:none!important;will-change:auto}
-.service-drum-v768 .service-drum-item:first-child{border-top:1px solid #dedede}
-.service-drum-v768 .service-drum-title{font-size:24px;line-height:1.15}
-.service-drum-v768 .service-drum-item.is-active .service-drum-title{font-weight:500}
-.service-drum-v768 .service-drum-description{display:none}
-.service-drum-v390{grid-template-columns:1fr;grid-template-rows:260px minmax(0,1fr);gap:20px}
-.service-drum-v390 .service-drum-media{aspect-ratio:auto;height:260px}
-.service-drum-v390 .service-drum-wheel{--service-step:90px}
-.service-drum-v390 .service-drum-title{font-size:20px;line-height:1.1}
-.service-drum-v390 .service-drum-description{top:calc(100% + 10px);font-size:13px;line-height:1.4}
-@media(hover:hover) and (pointer:fine){.service-drum-arrow:hover{background:#181818;color:#fff}}
+.service-drum.is-simple{padding:0}
+.service-drum.is-simple .service-drum-wheel{position:absolute;left:44px;right:44px;top:24px;bottom:24px;width:auto;height:auto;perspective:none;transform-style:flat;display:grid;grid-template-rows:repeat(6,minmax(0,1fr));z-index:2}
+.service-drum.is-simple .service-drum-item{position:relative;left:auto;top:auto;display:flex;align-items:center;min-height:0;border-bottom:1px solid rgba(255,255,255,.16);transform:none!important;transform-style:flat;backface-visibility:visible;transition:none!important;will-change:auto}
+.service-drum.is-simple .service-drum-item:first-child{border-top:1px solid rgba(255,255,255,.16)}
+.service-drum-v768 .service-drum-title{font-size:24px;line-height:1.2}
+.service-drum.is-simple .service-drum-item.is-active .service-drum-title{font-weight:500}
+.service-drum.is-simple .service-drum-description{display:none}
+.service-drum-v390 .service-drum-title{font-size:20px;line-height:1.15}
+@media(hover:hover) and (pointer:fine){.service-drum-arrow:hover{background:#fff;color:#181818}}
 @media(prefers-reduced-motion:reduce){.service-drum-item,.service-drum-photo,.service-drum-description{transition:none}}
+.number-caption,.number-caption span{font-family:'Geist Mono'!important}
 .gallery-card{transform-origin:50% 50%;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,left,top,filter;box-shadow:0 14px 30px rgba(0,0,0,.08);transition:left .65s cubic-bezier(.22,1,.36,1),top .65s cubic-bezier(.22,1,.36,1),width .65s cubic-bezier(.22,1,.36,1),height .65s cubic-bezier(.22,1,.36,1),transform .45s cubic-bezier(.22,1,.36,1),filter .45s,opacity .45s}
 .gallery-control{cursor:pointer;z-index:20;touch-action:manipulation}
 .gallery-control:focus-visible{outline:2px solid #777;outline-offset:4px}
@@ -126,13 +126,13 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 }
 /* Единый ритм подзаголовков: 32 / 28 / 20 / 16 px до видимого содержимого секции. */
 .v1400 .n609_2795{top:2158px!important}
-.v1400 .n609_2831{top:2911.5px!important;z-index:9}
+.v1400 .n609_2831{top:2829px!important;z-index:9}
 .v1400 .n609_2936{top:5049px!important}
 .v1400 .n609_2947,.v1400 .n609_2948,.v1400 .n609_2949{top:5699px!important}
 .v1400 .n609_3165,.v1400 .n609_3166,.v1400 .n609_3167{top:8282px!important}
 .v1024 .n609_3382{top:900px!important}
 .v1024 .n609_3402{top:2098px!important}
-.v1024 .n609_3421{top:3100px!important;z-index:9}
+.v1024 .n609_3421{top:2984px!important;z-index:9}
 .v1024 .n609_3467{top:5082px!important}
 .v1024 .n609_3478,.v1024 .n609_3479,.v1024 .n609_3480{top:5570px!important}
 .v1024 .n609_3617,.v1024 .n609_3618,.v1024 .n609_3619{top:7769px!important}
