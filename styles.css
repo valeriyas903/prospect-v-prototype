@@ -127,6 +127,8 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .project-card.is-hover::before{content:"";position:absolute;z-index:-1;pointer-events:none;background:#181818;top:var(--hover-top,-20px);right:var(--hover-right,0px);bottom:var(--hover-bottom,0px);left:var(--hover-left,0px)}
 .text.card-hover,.text.card-hover span{color:#fff!important}
 .page-index .project-card.is-hover{background-color:transparent!important}
+.page-index .v1400 .project-card.is-hover::before{top:-20px;bottom:9px}
+.page-index .v1024 .project-card.is-hover::before{top:-20px;bottom:1px}
 .page-index .project-card-text.card-hover,.page-index .project-card-text.card-hover span{color:#fff!important}
 .photo-effect:hover,.photo-effect.is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}
 .photo-effect:hover::after,.photo-effect.is-photo-hover::after{opacity:0}
@@ -173,4 +175,5 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .page-projects .v768 :where(.n609_5875,.n609_5895,.n609_5915,.n609_5935,.n609_5956,.n609_5976,.n609_5996,.n609_6016,.n609_6036,.n609_6057,.n609_6077,.n609_6097,.n609_6118,.n609_6138){width:353px!important;height:auto!important}
 /* Мягкое раскрытие секций без изменения их координат и внутренних анимаций. */
 .section-reveal.is-reveal-pending{opacity:0!important;clip-path:inset(10% 0 10% 0)!important}
+.section-reveal.is-reveal-pending.is-reveal-fade-only{clip-path:none!important}
 @media(prefers-reduced-motion:reduce){.section-reveal{animation:none!important;opacity:1!important;clip-path:none!important}}

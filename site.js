@@ -255,7 +255,7 @@
             item.style.visibility = 'visible';
             item.style.pointerEvents = 'auto';
           } else {
-            const opacity = distance === 0 ? 1 : distance === 1 ? .32 : distance === 2 ? .1 : 0;
+            const opacity = distance === 0 ? 1 : distance === 1 ? .22 : distance === 2 ? .06 : 0;
             item.style.transform = `translateY(-50%) translateY(${offset*step}px)`;
             item.style.opacity = opacity;
             item.style.zIndex = String(10-distance);
@@ -365,16 +365,20 @@
         const nodes = entry.target._revealNodes || [];
         nodes.forEach(node => {
           const opacity = node._revealTargetOpacity ?? 1;
+          const fadeOnly = node.classList.contains('is-reveal-fade-only');
           node.classList.remove('is-reveal-pending');
           node.classList.add('is-revealed');
           node.dataset.revealed = 'true';
-          const animation = node.animate([
+          const animation = node.animate(fadeOnly ? [
+            {opacity:0},
+            {opacity},
+          ] : [
             {opacity:0,clipPath:'inset(10% 0 10% 0)'},
             {opacity,clipPath:'inset(0 0 0 0)'},
           ],{duration:950,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
           animation.onfinish = () => {
             animation.cancel();
-            node.classList.remove('section-reveal','is-revealed','is-reveal-pending');
+            node.classList.remove('section-reveal','is-revealed','is-reveal-pending','is-reveal-fade-only');
             delete node._revealTargetOpacity;
           };
         });
@@ -405,28 +409,8 @@
           const top = Number.parseFloat(node.style.top);
           return top >= start && top < end;
         });
+        heading.node.classList.add('is-reveal-fade-only');
         prepare(heading.node,sectionNodes,normalize(heading.node.textContent));
-      });
-    });
-    document.querySelectorAll('.page-projects .adaptive').forEach(root => {
-      const nodes = [...root.querySelectorAll(':scope > .node')];
-      const cards = [...root.querySelectorAll(':scope > .project-card')];
-      if (!cards.length && root.classList.contains('v390')) {
-        cards.push(...nodes.filter(node => node.classList.contains('frame') && Number.parseFloat(node.style.top) >= 200 && Number.parseFloat(node.style.height) >= 500 && Number.parseFloat(node.style.height) <= 800));
-      }
-      cards.forEach((card,index) => {
-        const left = Number.parseFloat(card.style.left);
-        const top = Number.parseFloat(card.style.top);
-        const right = left + Number.parseFloat(card.style.width);
-        const bottom = top + Number.parseFloat(card.style.height);
-        const cardNodes = nodes.filter(node => {
-          const nodeLeft = Number.parseFloat(node.style.left);
-          const nodeTop = Number.parseFloat(node.style.top);
-          const nodeRight = nodeLeft + Number.parseFloat(node.style.width);
-          const nodeHeight = Number.parseFloat(node.style.height);
-          return nodeLeft >= left - 1 && nodeRight <= right + 1 && nodeTop >= top - 1 && nodeTop < bottom + 31 && nodeHeight <= bottom - top + 40;
-        });
-        prepare(card,cardNodes,`Проект ${index+1}`);
       });
     });
     document.querySelectorAll('.vector-page').forEach(root => {
