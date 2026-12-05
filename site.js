@@ -431,9 +431,69 @@
       if (!objects || !heritage) return;
       objects.innerHTML = 'объектов<br>культурного наследия';
       heritage.remove();
+      const heading = root.querySelector(':is(.n609_2778,.n609_3385)');
+      const tail = heading?.querySelector('span:last-child');
+      if (tail) tail.innerHTML = 'от Валаама<br>до Италии';
     });
   };
   initHistoryCaptions();
+  const initHomeSectionSpacing = () => {
+    const roots = [...document.querySelectorAll('.page-index .adaptive')];
+    const sectionNames = new Set(['Наша история','В цифрах','Реставрационные услуги','Проекты','Галерея','Вакансии','Аккредитации','Новости']);
+    const normalize = value => value.replace(/\s+/g,' ').trim();
+    const targets = {v1400:140,v1024:120,v768:90,v390:60};
+    const states = new Map(roots.map(root => [root,{height:root.style.height,margins:new Map()}]));
+    const reset = root => {
+      const state = states.get(root);
+      state.margins.forEach((margin,node) => { node.style.marginTop = margin; });
+      state.margins.clear();
+      root.style.height = state.height;
+    };
+    const layout = () => {
+      roots.forEach(reset);
+      const root = roots.find(item => getComputedStyle(item).display !== 'none');
+      if (!root) return;
+      const state = states.get(root);
+      const target = targets[Object.keys(targets).find(name => root.classList.contains(name))];
+      const nodes = [...root.querySelectorAll(':scope > .node')];
+      const rect = node => {
+        const r = node.getBoundingClientRect();
+        return {top:r.top+scrollY,bottom:r.bottom+scrollY};
+      };
+      const headings = nodes.filter(node => {
+        const style = getComputedStyle(node);
+        return node.classList.contains('text') && sectionNames.has(normalize(node.textContent)) && style.fontFamily.includes('Merriweather') && Number.parseFloat(style.fontSize) <= 20;
+      }).sort((a,b) => rect(a).top-rect(b).top);
+      let totalShift = 0;
+      headings.slice(0,-1).forEach((headingNode,index) => {
+        const heading = rect(headingNode);
+        const next = rect(headings[index+1]);
+        const sectionNodes = nodes.filter(node => {
+          const r = rect(node);
+          return r.top >= heading.top-60 && r.top < next.top-60;
+        });
+        const bottom = Math.max(heading.bottom,...sectionNodes.map(node => rect(node).bottom));
+        const delta = next.top-bottom-target;
+        if (Math.abs(delta) < .01) return;
+        nodes.filter(node => rect(node).top >= next.top-60).forEach(node => {
+          if (!state.margins.has(node)) state.margins.set(node,node.style.marginTop);
+          const margin = Number.parseFloat(node.style.marginTop) || 0;
+          node.style.marginTop = `${margin-delta}px`;
+        });
+        totalShift += delta;
+      });
+      root.style.height = `${Number.parseFloat(state.height)-totalShift}px`;
+      root.dataset.sectionGap = String(target);
+    };
+    layout();
+    if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(layout));
+    let frame = 0;
+    addEventListener('resize',() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(layout);
+    },{passive:true});
+  };
+  initHomeSectionSpacing();
   initSectionReveals();
   const fitMobile = () => {
     const page = document.querySelector('.v390');
@@ -451,4 +511,35 @@
   addEventListener('resize', () => { fitMobile(); loadMap(); updateServiceDrum(); prepareProjectTexts(); }, { passive: true });
   fitMobile();
   loadMap();
+  const initStaticPhotoZoom = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let photos = [];
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      photos.forEach(photo => {
+        if (getComputedStyle(photo.closest('.adaptive')).display === 'none') return;
+        const rect = photo.getBoundingClientRect();
+        const progress = Math.min(1,Math.max(0,(innerHeight-rect.top)/(innerHeight+rect.height)));
+        photo.style.setProperty('--static-zoom',(1+progress*.08).toFixed(4));
+      });
+    };
+    const requestUpdate = () => {
+      if (frame) return;
+      frame = requestAnimationFrame(update);
+    };
+    const refresh = () => {
+      photos.forEach(photo => {
+        photo.classList.remove('static-zoom-photo');
+        photo.style.removeProperty('--static-zoom');
+      });
+      photos = [...document.querySelectorAll('.page-index .photo-effect')].filter(photo => !photo.matches('.project-card-photo,.gallery-card,.service-drum-photo,.has-photo-wash'));
+      photos.forEach(photo => photo.classList.add('static-zoom-photo'));
+      requestUpdate();
+    };
+    refresh();
+    addEventListener('scroll',requestUpdate,{passive:true});
+    addEventListener('resize',refresh,{passive:true});
+  };
+  initStaticPhotoZoom();
 })();
