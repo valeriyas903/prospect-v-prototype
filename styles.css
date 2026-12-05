@@ -25,11 +25,11 @@ a.text{cursor:pointer;color:inherit}
 .service-drum::before{left:0}
 .service-drum::after{right:0}
 .service-drum-photo{position:absolute;left:0;right:0;top:50%;height:var(--film-frame-height);background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transform-origin:center;transform-style:preserve-3d;backface-visibility:hidden;transition:transform .32s cubic-bezier(.22,1,.36,1),opacity .25s ease;will-change:transform,opacity;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
-.service-drum-photo[data-photo-index="0"]{background-position:50% 50%}
+.service-drum-photo[data-photo-index="0"]{background-position:50% 25%}
 .service-drum-photo[data-photo-index="1"]{background-position:50% 30%}
-.service-drum-photo[data-photo-index="2"]{background-position:50% 30%}
+.service-drum-photo[data-photo-index="2"]{background-position:50% 15%}
 .service-drum-photo[data-photo-index="3"]{background-position:50% 35%}
-.service-drum-photo[data-photo-index="4"]{background-position:50% 30%}
+.service-drum-photo[data-photo-index="4"]{background-position:50% 20%}
 .service-drum-photo[data-photo-index="5"]{background-position:50% 25%}
 .service-drum-wheel{--service-step:150px;position:relative;height:100%;min-width:0;perspective:900px;perspective-origin:50% 50%;transform-style:preserve-3d}
 .service-drum-v1024 .service-drum-wheel{--service-step:130px}
