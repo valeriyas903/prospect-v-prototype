@@ -424,6 +424,16 @@
     const map = document.querySelector('#yandex-map');
     prepare(map,[map].filter(Boolean),'Карта офисов');
   };
+  const initHistoryCaptions = () => {
+    document.querySelectorAll('.page-index :is(.v1400,.v1024)').forEach(root => {
+      const objects = root.querySelector('[data-name="объектов"]');
+      const heritage = root.querySelector('[data-name="культурного наследия"]');
+      if (!objects || !heritage) return;
+      objects.innerHTML = 'объектов<br>культурного наследия';
+      heritage.remove();
+    });
+  };
+  initHistoryCaptions();
   initSectionReveals();
   const fitMobile = () => {
     const page = document.querySelector('.v390');

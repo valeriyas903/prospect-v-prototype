@@ -228,3 +228,12 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .page-index .v1024 :is(.n609_3661,.n609_3684,.n609_3707)::after{content:"";position:absolute;left:0!important;right:0!important;bottom:0;height:1px;background:#dedede;pointer-events:none}
 .page-index .v1024 .n609_3730{display:none!important}
 .page-index .v1024 .n609_3731{border:0!important;border-bottom:1px solid #dedede!important}
+
+/* Немного больше воздуха под главным заголовком без сдвига фотографии. */
+.v1400 .n609_2768{top:348px!important}
+.v1400 .n609_2769{top:368px!important}
+.v1024 .n609_3374{top:338px!important}
+.v1024 .n609_3375{top:358px!important}
+/* Единая двухстрочная подпись с правой выключкой на десктопах. */
+.v1400 .n609_2782{left:810px!important;top:1036px!important;width:209px!important;height:36px!important;text-align:right!important}
+.v1024 .n609_3389{left:633px!important;top:1000px!important;width:209px!important;height:36px!important;text-align:right!important}
