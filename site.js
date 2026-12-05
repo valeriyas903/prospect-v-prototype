@@ -226,7 +226,6 @@
           ${services.map((service,index) => `<button class="service-drum-item" type="button" role="option" aria-selected="${index === 0}" data-service-index="${index}"><span class="service-drum-title">${service.title}</span><span class="service-drum-description">${service.description}</span></button>`).join('')}
         </div>
         ${showControls ? `<div class="service-drum-controls">
-          <span class="service-drum-hint"><span class="service-drum-hint-icon" aria-hidden="true">↕</span><span>Крутите колёсиком<br>или&nbsp;используйте стрелки</span></span>
           <span class="service-drum-progress" aria-hidden="true"><span class="service-drum-current">01</span> / 06</span>
           <button class="service-drum-arrow" type="button" data-service-direction="-1" aria-label="Предыдущая услуга">↑</button>
           <button class="service-drum-arrow" type="button" data-service-direction="1" aria-label="Следующая услуга">↓</button>

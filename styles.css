@@ -124,15 +124,15 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .photo-effect:hover,.photo-effect.is-photo-hover{filter:none!important;background-image:var(--photo-image)!important}
 .photo-effect:hover::after,.photo-effect.is-photo-hover::after{opacity:0}
 }
-/* Единый ритм подзаголовков: 32 / 28 / 20 / 16 px до содержимого секции. */
+/* Единый ритм подзаголовков: 32 / 28 / 20 / 16 px до видимого содержимого секции. */
 .v1400 .n609_2795{top:2158px!important}
-.v1400 .n609_2831{top:2825px!important}
+.v1400 .n609_2831{top:2911.5px!important;z-index:9}
 .v1400 .n609_2936{top:5049px!important}
 .v1400 .n609_2947,.v1400 .n609_2948,.v1400 .n609_2949{top:5699px!important}
 .v1400 .n609_3165,.v1400 .n609_3166,.v1400 .n609_3167{top:8282px!important}
 .v1024 .n609_3382{top:900px!important}
 .v1024 .n609_3402{top:2098px!important}
-.v1024 .n609_3421{top:2989px!important}
+.v1024 .n609_3421{top:3100px!important;z-index:9}
 .v1024 .n609_3467{top:5082px!important}
 .v1024 .n609_3478,.v1024 .n609_3479,.v1024 .n609_3480{top:5570px!important}
 .v1024 .n609_3617,.v1024 .n609_3618,.v1024 .n609_3619{top:7769px!important}
@@ -156,4 +156,9 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .v1024 .n609_3623,.v768 .n609_4128,.v390 .n609_4632{translate:0 0!important}
 .v390 .n609_4513,.v390 :where(.n609_4517,.n609_4517~.node):not(.n609_4580):not(.n609_4580~.node){translate:0 -21px}
 .v390 .n609_4519,.v390 .n609_4616,.v390 .n609_4680{translate:0 0!important}
+/* На общих стыках ячеек остаётся одна тонкая линия вместо двух. */
+.v1400 .n609_2811,.v1024 .n609_3417,.v768 .n629_597,.v390 .n609_4470{border-top:0!important;border-left:0!important}
+/* Нижний отступ первой карточки совпадает с ритмом остальных проектов. */
+.v1400 .n609_2864{height:305px!important}
+.v1024 .n609_3661{height:336.5px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.project-card .text,.menu-toggle span,.gallery-card{transition:none}}
