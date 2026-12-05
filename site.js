@@ -216,7 +216,7 @@
       const showControls = version === 'v1400' || version === 'v1024';
       const drum = document.createElement('section');
       drum.className = `node service-drum service-drum-${version}${simple ? ' is-simple' : ''}`;
-      drum.setAttribute('aria-label','Реставрационные услуги. Прокручивайте список колёсиком мыши или используйте стрелки.');
+      drum.setAttribute('aria-label','Реставрационные услуги. Прокручивайте список колёсиком мыши или перетаскивайте.');
       Object.assign(drum.style, Object.fromEntries(Object.entries(geometry[version]).map(([key,value]) => [key,`${value}px`])));
       drum.innerHTML = `
         ${simple ? '' : `<div class="service-drum-media">
@@ -227,8 +227,6 @@
         </div>
         ${showControls ? `<div class="service-drum-controls">
           <span class="service-drum-progress" aria-hidden="true"><span class="service-drum-current">01</span> / 06</span>
-          <button class="service-drum-arrow" type="button" data-service-direction="-1" aria-label="Предыдущая услуга">↑</button>
-          <button class="service-drum-arrow" type="button" data-service-direction="1" aria-label="Следующая услуга">↓</button>
         </div>` : ''}
         <span class="service-drum-live" aria-live="polite"></span>`;
       root.append(drum);
@@ -252,13 +250,13 @@
           const distance = Math.abs(offset);
           if (simple) {
             item.style.transform = 'none';
-            item.style.opacity = index === active ? '1' : '.42';
+            item.style.opacity = '1';
             item.style.zIndex = 'auto';
             item.style.visibility = 'visible';
             item.style.pointerEvents = 'auto';
           } else {
-            const opacity = distance === 0 ? 1 : distance === 1 ? .24 : distance === 2 ? .075 : 0;
-            item.style.transform = `translateY(-50%) translateY(${offset*step}px) rotateX(${-offset*28}deg) scale(${1-Math.min(distance*.055,.16)})`;
+            const opacity = distance === 0 ? 1 : distance === 1 ? .32 : distance === 2 ? .1 : 0;
+            item.style.transform = `translateY(-50%) translateY(${offset*step}px)`;
             item.style.opacity = opacity;
             item.style.zIndex = String(10-distance);
             item.style.visibility = distance > 2 ? 'hidden' : 'visible';
