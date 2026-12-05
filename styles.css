@@ -285,3 +285,14 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .v1024 :where(.n609_3609,.n609_3609~.node):not(.n609_3616):not(.n609_3616~.node){translate:0 -2px}
 .v768 :where(.n609_4114,.n609_4114~.node):not(.n609_4120):not(.n609_4120~.node){translate:0 1px}
 .v390 :where(.n609_4623,.n609_4623~.node):not(.n609_4631):not(.n609_4631~.node){translate:0 -4px}
+/* Более компактная светлая типографика барабана услуг. */
+.service-drum-item,.service-drum.is-simple .service-drum-item.is-active .service-drum-title{font-weight:300}
+.service-drum-title{font-size:28px}
+.service-drum-v1024 .service-drum-title{font-size:24px}
+.service-drum-v768 .service-drum-title{font-size:20px}
+.service-drum-v390 .service-drum-title{font-size:18px}
+.service-drum-description{font-size:14px}
+.service-drum-v1024 .service-drum-description{font-size:13px}
+.service-drum.is-simple .service-drum-description{font-size:12px}
+.service-drum-v390.is-simple .service-drum-description{font-size:11px}
+.service-drum.is-simple .service-drum-item:not(.is-active) .service-drum-title{color:rgba(255,255,255,.55)}

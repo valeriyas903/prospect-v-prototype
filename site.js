@@ -255,7 +255,7 @@
             item.style.visibility = 'visible';
             item.style.pointerEvents = 'auto';
           } else {
-            const opacity = distance === 0 ? 1 : distance === 1 ? .22 : distance === 2 ? .06 : 0;
+            const opacity = distance === 0 ? 1 : distance === 1 ? .34 : distance === 2 ? .14 : 0;
             item.style.transform = `translateY(-50%) translateY(${offset*step}px)`;
             item.style.opacity = opacity;
             item.style.zIndex = String(10-distance);
@@ -511,6 +511,13 @@
   addEventListener('resize', () => { fitMobile(); loadMap(); updateServiceDrum(); prepareProjectTexts(); }, { passive: true });
   fitMobile();
   loadMap();
+  const applyGeistMonoLight = () => {
+    document.querySelectorAll('*').forEach(element => {
+      const style = getComputedStyle(element);
+      if (style.fontFamily.includes('Geist Mono') && style.fontWeight === '400') element.style.fontWeight = '300';
+    });
+  };
+  applyGeistMonoLight();
   const initStaticPhotoZoom = () => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     let photos = [];
