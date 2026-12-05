@@ -177,3 +177,54 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .section-reveal.is-reveal-pending{opacity:0!important;clip-path:inset(10% 0 10% 0)!important}
 .section-reveal.is-reveal-pending.is-reveal-fade-only{clip-path:none!important}
 @media(prefers-reduced-motion:reduce){.section-reveal{animation:none!important;opacity:1!important;clip-path:none!important}}
+
+/* Единая сетка трёх проектов на главной, повторяющая страницу проектов. */
+.page-index .v1400 :is(.n609_2864,.n609_2885,.n609_2907){left:50px!important;width:1300px!important;height:317px!important}
+.page-index .v1400 :is(.n609_2864,.n609_2868,.n609_2866,.n609_2872,.n609_2873){top:3936.854px!important}
+.page-index .v1400 :is(.n609_2885,.n609_2889,.n609_2887,.n609_2893,.n609_2894){top:4283.854px!important}
+.page-index .v1400 :is(.n609_2907,.n609_2911,.n609_2909,.n609_2915,.n609_2916){top:4630.854px!important}
+.page-index .v1400 :is(.n609_2868,.n609_2889,.n609_2911){left:492.4px!important;width:433.1px!important;height:286.5px!important}
+.page-index .v1400 :is(.n609_2866,.n609_2887,.n609_2909){left:50px!important;width:432.4px!important;height:auto!important;font-family:Merriweather!important;font-size:30px!important;line-height:37.71px!important;letter-spacing:-.9px!important;text-align:left!important}
+.page-index .v1400 :is(.n609_2867,.n609_2888,.n609_2910){left:50px!important;width:432.4px!important;height:21px!important}
+.page-index .v1400 :is(.n609_2872,.n609_2893,.n609_2915,.n609_2876,.n609_2897,.n609_2919,.n609_2879,.n609_2900,.n609_2922){left:931.5px!important;width:88px!important;height:21px!important}
+.page-index .v1400 :is(.n609_2873,.n609_2894,.n609_2916,.n609_2877,.n609_2898,.n609_2920,.n609_2880,.n609_2901,.n609_2923){left:1029.5px!important;width:320.5px!important;height:auto!important}
+.page-index .v1400 :is(.n609_2884,.n609_2905,.n609_2926){left:931.5px!important;width:418.5px!important;height:21px!important;text-align:right!important}
+.page-index .v1400 :is(.n609_2867,.n609_2888,.n609_2910,.n609_2884,.n609_2905,.n609_2926,.n609_2872,.n609_2893,.n609_2915,.n609_2876,.n609_2897,.n609_2919,.n609_2879,.n609_2900,.n609_2922,.n609_2873,.n609_2894,.n609_2916,.n609_2877,.n609_2898,.n609_2920,.n609_2880,.n609_2901,.n609_2923){font-family:'Geist Mono'!important;font-size:16px!important;line-height:20.8px!important;letter-spacing:0!important}
+.page-index .v1400 :is(.n609_2876,.n609_2877){top:3988.854px!important}
+.page-index .v1400 :is(.n609_2897,.n609_2898){top:4335.854px!important}
+.page-index .v1400 :is(.n609_2919,.n609_2920){top:4682.854px!important}
+.page-index .v1400 :is(.n609_2879,.n609_2880){top:4019.854px!important}
+.page-index .v1400 :is(.n609_2900,.n609_2901){top:4366.854px!important}
+.page-index .v1400 :is(.n609_2922,.n609_2923){top:4713.854px!important}
+.page-index .v1400 :is(.n609_2867,.n609_2884){top:4202.854px!important}
+.page-index .v1400 :is(.n609_2888,.n609_2905){top:4549.854px!important}
+.page-index .v1400 :is(.n609_2910,.n609_2926){top:4896.854px!important}
+.page-index .v1400 :is(.n609_2864,.n609_2885,.n609_2907)::after{content:"";position:absolute;left:0!important;right:0!important;bottom:0;height:1px;background:#dedede;pointer-events:none}
+.page-index .v1400 .n609_2927{display:none!important}
+
+.page-index .v1024 :is(.n609_3661,.n609_3684,.n609_3707){left:50px!important;width:924px!important;height:308px!important}
+.page-index .v1024 :is(.n609_3661,.n609_3663,.n609_3666){top:3899px!important}
+.page-index .v1024 :is(.n609_3684,.n609_3686,.n609_3689){top:4227px!important}
+.page-index .v1024 :is(.n609_3707,.n609_3709,.n609_3712){top:4555px!important}
+.page-index .v1024 :is(.n609_3663,.n609_3686,.n609_3709){left:50px!important;width:452px!important;height:287px!important}
+.page-index .v1024 :is(.n609_3666,.n609_3689,.n609_3712){left:522px!important;width:452px!important;height:auto!important;font-family:Merriweather!important;font-size:27px!important;line-height:27px!important;letter-spacing:-.81px!important;text-align:left!important}
+.page-index .v1024 :is(.n609_3669,.n609_3692,.n609_3716,.n609_3673,.n609_3696,.n609_3720,.n609_3676,.n609_3699,.n609_3723){left:522px!important;width:88px!important;height:21px!important}
+.page-index .v1024 :is(.n609_3670,.n609_3693,.n609_3717,.n609_3674,.n609_3697,.n609_3721,.n609_3677,.n609_3700,.n609_3724){left:620px!important;width:321.5px!important;height:auto!important}
+.page-index .v1024 :is(.n609_3683,.n609_3702,.n609_3728){left:522px!important;width:58px!important;height:21px!important;text-align:left!important}
+.page-index .v1024 :is(.n609_3682,.n609_3706,.n609_3729){left:522px!important;width:452px!important;height:21px!important;text-align:right!important}
+.page-index .v1024 :is(.n609_3683,.n609_3702,.n609_3728,.n609_3682,.n609_3706,.n609_3729,.n609_3669,.n609_3692,.n609_3716,.n609_3673,.n609_3696,.n609_3720,.n609_3676,.n609_3699,.n609_3723,.n609_3670,.n609_3693,.n609_3717,.n609_3674,.n609_3697,.n609_3721,.n609_3677,.n609_3700,.n609_3724){font-family:'Geist Mono'!important;font-size:16px!important;line-height:20.8px!important;letter-spacing:0!important}
+.page-index .v1024 :is(.n609_3669,.n609_3670){top:3995.4px!important}
+.page-index .v1024 :is(.n609_3692,.n609_3693){top:4323.4px!important}
+.page-index .v1024 :is(.n609_3716,.n609_3717){top:4651.4px!important}
+.page-index .v1024 :is(.n609_3673,.n609_3674){top:4047.4px!important}
+.page-index .v1024 :is(.n609_3696,.n609_3697){top:4375.4px!important}
+.page-index .v1024 :is(.n609_3720,.n609_3721){top:4703.4px!important}
+.page-index .v1024 :is(.n609_3676,.n609_3677){top:4078.4px!important}
+.page-index .v1024 :is(.n609_3699,.n609_3700){top:4406.4px!important}
+.page-index .v1024 :is(.n609_3723,.n609_3724){top:4734.4px!important}
+.page-index .v1024 :is(.n609_3683,.n609_3682){top:4165px!important}
+.page-index .v1024 :is(.n609_3702,.n609_3706){top:4493px!important}
+.page-index .v1024 :is(.n609_3728,.n609_3729){top:4821px!important}
+.page-index .v1024 :is(.n609_3661,.n609_3684,.n609_3707)::after{content:"";position:absolute;left:0!important;right:0!important;bottom:0;height:1px;background:#dedede;pointer-events:none}
+.page-index .v1024 .n609_3730{display:none!important}
+.page-index .v1024 .n609_3731{border:0!important;border-bottom:1px solid #dedede!important}

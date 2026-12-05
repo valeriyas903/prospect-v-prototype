@@ -203,8 +203,8 @@
       { title:'Ввод в эксплуатацию', description:'Сдача зданий и сооружений под ключ.', image:'a12c0683979194de8bc458f01cd6eb2470580e1f.webp' },
     ];
     const geometry = {
-      v1400:{left:50,top:2873,width:1300,height:773},
-      v1024:{left:50,top:3033,width:924,height:622},
+      v1400:{left:0,top:2873,width:1400,height:773},
+      v1024:{left:0,top:3033,width:1024,height:622},
       v768:{left:20,top:2607,width:728,height:622},
       v390:{left:22,top:2698,width:350,height:708},
     };
