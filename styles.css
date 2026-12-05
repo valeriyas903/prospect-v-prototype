@@ -162,3 +162,5 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .v1400 .n609_2864{height:305px!important}
 .v1024 .n609_3661{height:336.5px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.project-card .text,.menu-toggle span,.gallery-card{transition:none}}
+/* На планшете заголовки проектов используют общую ширину и свободную высоту строк. */
+.page-projects .v768 :where(.n609_5875,.n609_5895,.n609_5915,.n609_5935,.n609_5956,.n609_5976,.n609_5996,.n609_6016,.n609_6036,.n609_6057,.n609_6077,.n609_6097,.n609_6118,.n609_6138){width:353px!important;height:auto!important}
