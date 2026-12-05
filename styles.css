@@ -280,4 +280,8 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .static-zoom-photo::before{content:"";position:absolute;inset:0;z-index:0;background-image:var(--photo-image);background-size:cover;background-position:inherit;background-repeat:no-repeat;transform:scale(var(--static-zoom,1));transform-origin:center;will-change:transform;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.static-zoom-photo::before{transform:none}}
 .v1400 .n609_2776{top:938px!important}
-.v1024 .n609_3382{top:912px!important}
+.v1024 .n609_3382{top:858px!important}
+/* Единый отступ от подзаголовка до содержимого: 28 / 20 / 16 px. */
+.v1024 :where(.n609_3609,.n609_3609~.node):not(.n609_3616):not(.n609_3616~.node){translate:0 -2px}
+.v768 :where(.n609_4114,.n609_4114~.node):not(.n609_4120):not(.n609_4120~.node){translate:0 1px}
+.v390 :where(.n609_4623,.n609_4623~.node):not(.n609_4631):not(.n609_4631~.node){translate:0 -4px}
