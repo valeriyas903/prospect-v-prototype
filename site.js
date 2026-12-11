@@ -57,7 +57,7 @@
     });
   };
   prepareProjectTexts();
-  if (matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)').matches) {
+  if (matchMedia('(hover:hover) and (pointer:fine) and (min-width:1200px)').matches) {
     document.addEventListener('pointermove', event => {
       document.querySelectorAll('.adaptive').forEach(page => {
         if (getComputedStyle(page).display === 'none') return;
@@ -106,7 +106,7 @@
     script.async = true;
     script.charset = 'utf-8';
     const height = width === 1400 ? 910 : width === 1024 ? 900 : 930;
-    script.src = `https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A6ec58109852b1c1fd0e68aad30af7b0cfb93ccbefcdc0982f7912b651c037409&width=${width}&height=${height}&lang=ru_RU&scroll=true`;
+    script.src = `https://api-maps.yandex.ru/services/constructor/1.0/js/?um=constructor%3A6ec58109852b1c1fd0e68aad30af7b0cfb93ccbefcdc0982f7912b651c037409&width=${width}&height=${height}&lang=ru_RU&scroll=false`;
     target.append(script);
   };
   const initGalleryDeck = () => {
@@ -402,36 +402,42 @@
     const geometry = {
       v1400:{left:0,top:2873,width:1400,height:773},
       v1024:{left:0,top:3028,width:1024,height:622},
-      v768:{left:0,top:2607,width:768,height:622},
+      v768:{left:0,top:2607,width:768,height:720},
       v390:{left:0,top:2698,width:390,height:708},
     };
     const controllers = [];
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
       const version = Object.keys(geometry).find(name => root.classList.contains(name));
       if (!version) return;
-      const simple = version === 'v768' || version === 'v390';
-      const showControls = version === 'v1400' || version === 'v1024';
+      const tabletList = version === 'v1024';
+      const simple = tabletList || version === 'v768' || version === 'v390';
+      const showControls = version === 'v1400';
       const drum = document.createElement('section');
-      drum.className = `node service-drum service-drum-${version}${simple ? ' is-simple' : ''}`;
-      drum.setAttribute('aria-label','Реставрационные услуги. Прокручивайте список колёсиком мыши или перетаскивайте.');
+      drum.className = `node service-drum service-drum-${version}${simple ? ' is-simple' : ''}${tabletList ? ' is-tablet-list' : ''}`;
+      drum.setAttribute('aria-label','Реставрационные услуги. Выберите услугу нажатием.');
       Object.assign(drum.style, Object.fromEntries(Object.entries(geometry[version]).map(([key,value]) => [key,`${value}px`])));
       drum.innerHTML = `
         ${simple ? '' : `<div class="service-drum-media">
           ${services.map((service,index) => `<div class="service-drum-photo photo-effect" role="img" aria-label="${service.title}" aria-hidden="${index !== 0}" data-photo-index="${index}" style="--photo-image:url('assets/${service.image}')"></div>`).join('')}
         </div>`}
         <div class="service-drum-wheel" role="listbox" aria-label="Услуги">
-          ${services.map((service,index) => `<button class="service-drum-item" type="button" role="option" aria-selected="${index === 0}" data-service-index="${index}"><span class="service-drum-title">${service.title}</span><span class="service-drum-description">${service.description}</span></button>`).join('')}
+          ${services.map((service,index) => `<button class="service-drum-item" type="button" role="option" aria-selected="${index === 0}" data-service-index="${index}"><span class="service-drum-number" aria-hidden="true">${index+1}.</span><span class="service-drum-copy"><span class="service-drum-title">${service.title}</span><span class="service-drum-description">${service.description}</span></span><span class="service-drum-thumb" aria-hidden="true" style="background-image:url('assets/${service.image}')"></span></button>`).join('')}
         </div>
-        ${showControls ? `<div class="service-drum-controls">
-          <span class="service-drum-progress" aria-hidden="true"><span class="service-drum-current">01</span> / 06</span>
+        ${showControls ? `<span class="service-drum-progress" aria-hidden="true"><span class="service-drum-current">01</span> / 06</span>
+        <div class="service-drum-controls">
+          <button class="service-drum-arrow" type="button" data-service-direction="-1" aria-label="Предыдущая услуга"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></button>
+          <button class="service-drum-arrow" type="button" data-service-direction="1" aria-label="Следующая услуга"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 3v10M3.5 8.5 8 13l4.5-4.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" stroke-linejoin="miter"/></svg></button>
         </div>` : ''}
         <span class="service-drum-live" aria-live="polite"></span>`;
       const serviceTop = geometry[version].top;
       const serviceBottom = serviceTop+geometry[version].height;
+      const projectHeading = [...root.querySelectorAll(':scope > .text')].find(node => node.dataset.name?.replace(/\s+/g,' ').trim() === 'Проекты');
+      const projectTop = Number.parseFloat(projectHeading?.style.top) || serviceBottom;
+      const legacyEnd = projectTop > serviceTop ? Math.min(serviceBottom,projectTop-1) : serviceBottom;
       root.querySelectorAll(':scope > .node').forEach(node => {
         const nodeTop = Number.parseFloat(node.style.top) || 0;
         const nodeBottom = nodeTop+(Number.parseFloat(getComputedStyle(node).height) || 0);
-        if (nodeTop < serviceBottom && nodeBottom > serviceTop) {
+        if (nodeTop < legacyEnd && nodeBottom > serviceTop) {
           node.classList.add('service-legacy');
           node.style.setProperty('display','none','important');
           node.style.setProperty('transform','none','important');
@@ -446,7 +452,6 @@
       const current = drum.querySelector('.service-drum-current');
       const live = drum.querySelector('.service-drum-live');
       let active = 0;
-      let wheelAccumulator = 0;
       let dragStart = null;
       let dragged = false;
       let suppressClickUntil = 0;
@@ -478,7 +483,7 @@
               photo.style.visibility = distance > 2 ? 'hidden' : 'visible';
             }
           }
-          item.tabIndex = index === active ? 0 : -1;
+          item.tabIndex = simple || index === active ? 0 : -1;
           item.setAttribute('aria-selected',String(index === active));
           item.classList.toggle('is-active',index === active);
           if (photos[index]) {
@@ -502,14 +507,6 @@
         select(index);
       }));
       controls.forEach(button => button.addEventListener('click',() => move(Number(button.dataset.serviceDirection),true)));
-      drum.addEventListener('wheel',event => {
-        event.preventDefault();
-        wheelAccumulator += event.deltaY;
-        if (Math.abs(wheelAccumulator) < 50) return;
-        const direction = wheelAccumulator > 0 ? 1 : -1;
-        wheelAccumulator = 0;
-        move(direction);
-      },{passive:false});
       drum.addEventListener('keydown',event => {
         if (!['ArrowDown','ArrowUp','Home','End'].includes(event.key)) return;
         event.preventDefault();
@@ -518,7 +515,7 @@
         else move(event.key === 'ArrowDown' ? 1 : -1,true);
       });
       drum.addEventListener('pointerdown',event => {
-        if ((event.pointerType === 'mouse' && event.button !== 0) || event.target.closest('.service-drum-controls')) return;
+        if (event.pointerType !== 'mouse' || event.button !== 0 || event.target.closest('.service-drum-controls')) return;
         dragStart = {y:event.clientY,id:event.pointerId};
         dragged = false;
         drum.setPointerCapture(event.pointerId);
@@ -564,77 +561,6 @@
     });
   };
   initNumberCaptions();
-  const initSectionReveals = () => {
-    if (innerWidth < 900 || matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
-    const sectionNames = new Set(['Наша история','В цифрах','Реставрационные услуги','Проекты','Галерея','Вакансии','Аккредитации','Новости']);
-    const normalize = value => value.replace(/\s+/g,' ').trim();
-    const observer = new IntersectionObserver(entries => {
-      entries.forEach(entry => {
-        if (!entry.isIntersecting) return;
-        const nodes = entry.target._revealNodes || [];
-        nodes.forEach(node => {
-          const opacity = node._revealTargetOpacity ?? 1;
-          const fadeOnly = node.classList.contains('is-reveal-fade-only');
-          node.classList.remove('is-reveal-pending');
-          node.classList.add('is-revealed');
-          node.dataset.revealed = 'true';
-          const animation = node.animate(fadeOnly ? [
-            {opacity:0},
-            {opacity},
-          ] : [
-            {opacity:0,clipPath:'inset(10% 0 10% 0)'},
-            {opacity,clipPath:'inset(0 0 0 0)'},
-          ],{duration:950,easing:'cubic-bezier(.22,1,.36,1)',fill:'both'});
-          animation.onfinish = () => {
-            animation.cancel();
-            node.classList.remove('section-reveal','is-revealed','is-reveal-pending','is-reveal-fade-only');
-            delete node._revealTargetOpacity;
-          };
-        });
-        observer.unobserve(entry.target);
-      });
-    },{rootMargin:'0px 0px -12% 0px',threshold:0});
-    const prepare = (trigger,nodes,label) => {
-      if (!trigger || !nodes.length) return;
-      trigger.dataset.revealSection = label;
-      trigger._revealNodes = nodes;
-      nodes.forEach(node => {
-        node._revealTargetOpacity = getComputedStyle(node).opacity;
-        node.classList.add('section-reveal','is-reveal-pending');
-      });
-      observer.observe(trigger);
-    };
-    document.querySelectorAll('.page-index .adaptive').forEach(root => {
-      const nodes = [...root.querySelectorAll(':scope > .node')];
-      const headings = nodes.filter(node => {
-        const style = getComputedStyle(node);
-        return node.classList.contains('text') && sectionNames.has(normalize(node.textContent)) && style.fontFamily.includes('Merriweather') && Number.parseFloat(style.fontSize) <= 20;
-      }).map(node => ({node,top:Number.parseFloat(node.style.top)})).sort((a,b) => a.top-b.top);
-      const footer = nodes.find(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(node.style.backgroundColor) && Number.parseFloat(node.style.top) > (headings.at(-1)?.top || 0));
-      headings.forEach((heading,index) => {
-        const start = heading.top - 60;
-        const end = index + 1 < headings.length ? headings[index+1].top - 60 : footer ? Number.parseFloat(footer.style.top) : Number.parseFloat(root.style.height);
-        const sectionNodes = nodes.filter(node => {
-          const top = Number.parseFloat(node.style.top);
-          const isStaticZoomPhoto = node.classList.contains('photo-effect') && !node.matches('.project-card-photo,.gallery-card,.service-drum-photo');
-          const isDynamicBlock = node.matches('.gallery-stage,.gallery-card,.service-drum');
-          return top >= start && top < end && !isStaticZoomPhoto && !isDynamicBlock;
-        });
-        heading.node.classList.add('is-reveal-fade-only');
-        prepare(heading.node,sectionNodes,normalize(heading.node.textContent));
-      });
-    });
-    document.querySelectorAll('.vector-page').forEach(root => {
-      const photos = [...root.querySelectorAll(':scope > .raster-photo')];
-      photos.forEach((photo,index) => prepare(photo,[photo],`Фотография ${index+1}`));
-      if (!photos.length) {
-        const page = root.querySelector(':scope > .figma-page');
-        prepare(page,[page].filter(Boolean),'Содержимое страницы');
-      }
-    });
-    const map = document.querySelector('#yandex-map');
-    prepare(map,[map].filter(Boolean),'Карта офисов');
-  };
   const initHistoryCaptions = () => {
     document.querySelectorAll('.page-index :is(.v1400,.v1024)').forEach(root => {
       const objects = root.querySelector('[data-name="объектов"]');
@@ -644,7 +570,7 @@
       heritage.remove();
       const heading = root.querySelector(':is(.n609_2778,.n609_3385)');
       const tail = heading?.querySelector('span:last-child');
-      if (tail) tail.innerHTML = 'от Валаама<br>до Италии';
+      if (tail) tail.innerHTML = 'от Валаама до Италии';
     });
   };
   initHistoryCaptions();
@@ -656,15 +582,17 @@
         const heading = homeSectionHeading(root,name);
         if (!heading) return;
         heading.classList.add('section-subtitle');
-        heading.setAttribute('aria-hidden','true');
-        heading.tabIndex = -1;
+        heading.removeAttribute('aria-hidden');
+        heading.removeAttribute('tabindex');
+        if (name === 'Наша история') heading.textContent = 'История';
+        if (name === 'Новости') heading.textContent = 'Наши новости';
       });
     });
   };
   const initHomeFullBleed = () => {
     const configs = {
       v1400:{width:1400,padding:24,numberLeft:51,numberRight:50},
-      v1024:{width:1024,padding:22,numberLeft:50,numberRight:50},
+      v1024:{width:1024,padding:50,numberLeft:50,numberRight:50},
       v768:{width:768,padding:18,numberLeft:19,numberRight:19},
       v390:{width:390,padding:16,numberLeft:22,numberRight:18},
     };
@@ -748,6 +676,7 @@
       }
       const galleryAnchor = nodes.find(node => node.dataset.name === 'Frame 237');
       Object.keys(nextNames).concat('Новости').forEach(name => {
+        if (version === 'v1024' && name === 'Проекты') return;
         const heading = name === 'Галерея' ? homeSectionHeading(root,name) || galleryAnchor : homeSectionHeading(root,name);
         if (!heading) return;
         const next = name === 'Проекты' ? homeSectionHeading(root,'Галерея') || galleryAnchor || homeSectionHeading(root,'Вакансии') : nextNames[name] ? homeSectionHeading(root,nextNames[name]) : null;
@@ -782,7 +711,7 @@
     const configs = {
       v1400:{rootWidth:1400,start:52,height:340,padding:24,titleX:24,titleW:400,reqX:460,reqW:480,metaX:976,metaW:400,titleSize:30,titleLine:35,monoSize:16,monoLine:20,metaOffset:0},
       v1024:{rootWidth:1024,start:48,height:300,padding:20,titleX:22,titleW:470,reqX:532,reqW:470,metaX:22,metaW:470,titleSize:23,titleLine:27,monoSize:13,monoLine:17,metaOffset:84},
-      v768:{rootWidth:768,start:76,height:340,padding:18,titleX:18,titleW:350,reqX:400,reqW:350,metaX:18,metaW:350,titleSize:24,titleLine:28,monoSize:13,monoLine:16.5,metaOffset:90},
+      v768:{rootWidth:768,start:76,height:290,padding:18,titleX:18,titleW:350,reqX:400,reqW:350,metaX:18,metaW:350,titleSize:22,titleLine:26,monoSize:13,monoLine:16.5,metaOffset:84},
       v390:{rootWidth:390,start:76,height:210,padding:18,titleX:16,titleW:358,reqX:16,reqW:358,metaX:16,metaW:358,titleSize:22,titleLine:26,monoSize:13,monoLine:18,metaOffset:82},
     };
     const top = node => Number.parseFloat(node.style.top) || 0;
@@ -840,7 +769,9 @@
       }
       const button = sectionNodes.find(node => node.classList.contains('button-text') && node.dataset.name === 'ВСЕ ВАКАНСИИ');
       if (button && (version === 'v768' || version === 'v390')) {
-        button.style.top = `${start+3*config.height+20}px`;
+        button.style.setProperty('top',`${start+3*config.height+20}px`,'important');
+        button.style.setProperty('left',`${(config.rootWidth-button.getBoundingClientRect().width)/2}px`,'important');
+        button.style.setProperty('right','auto','important');
       } else if (button) {
         button.style.setProperty('left','auto','important');
         button.style.setProperty('right',`${config.padding}px`,'important');
@@ -851,8 +782,8 @@
   initHomeFullBleed();
   const initHomePolish = () => {
     const configs = {
-      v1400:{width:1400,padding:24,gap:24,dateColumn:124,square:28},
-      v1024:{width:1024,padding:22,gap:22,dateColumn:112,square:24},
+      v1400:{width:1400,padding:36.4583,gap:14.5833,dateColumn:80.2083,square:28},
+      v1024:{width:1024,padding:26.6667,gap:10.6667,dateColumn:58.6667,square:24},
       v768:{width:768,padding:18,gap:18,dateColumn:0,square:24},
       v390:{width:390,padding:16,gap:0,dateColumn:0,square:22},
     };
@@ -923,11 +854,21 @@
       const vacancyButton = vacancies.nodes.find(node => node.classList.contains('button-text') && normalize(node.textContent).toUpperCase() === 'ВСЕ ВАКАНСИИ');
       const vacancyDividers = vacancies.nodes.filter(node => node.classList.contains('rectangle') && Number.parseFloat(getComputedStyle(node).height) <= 2).sort((a,b) => top(a)-top(b)).slice(0,4);
       const lastVacancyDivider = vacancyDividers.at(-1);
-      if (vacancyButton && vacancyDividers[0]) vacancyButton.style.setProperty('top',`${top(vacancyDividers[0])-24-vacancyButton.getBoundingClientRect().height}px`,'important');
+      if (vacancyButton && vacancyDividers[0]) {
+        const stacked = version === 'v768' || version === 'v390';
+        const targetTop = stacked ? top(lastVacancyDivider)+24 : top(vacancyDividers[0])-24-(Number.parseFloat(getComputedStyle(vacancyButton).height) || 0);
+        vacancyButton.style.setProperty('top',`${targetTop}px`,'important');
+        if (stacked) {
+          vacancyButton.style.setProperty('left',`${(config.width-vacancyButton.getBoundingClientRect().width)/2}px`,'important');
+          vacancyButton.style.setProperty('right','auto','important');
+        }
+      }
       const formStart = vacancies.nodes.find(node => ['Frame 238','Frame 1000002681'].includes(node.dataset.name));
       if (formStart && lastVacancyDivider) {
-        const sectionGap = {v1400:120,v1024:90,v768:65,v390:35}[version];
-        const formTarget = top(lastVacancyDivider)+sectionGap;
+        const sectionGap = {v1400:120,v1024:90,v768:65,v390:50}[version];
+        const stacked = version === 'v768' || version === 'v390';
+        const vacancyBottom = stacked && vacancyButton ? top(vacancyButton)+vacancyButton.getBoundingClientRect().height : top(lastVacancyDivider);
+        const formTarget = vacancyBottom+sectionGap;
         const formDelta = top(formStart)-formTarget;
         if (Math.abs(formDelta) > 1) {
           const start = top(formStart);
@@ -941,19 +882,34 @@
       if (!newsHeading) return;
       const footer = nodes.find(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(getComputedStyle(node).backgroundColor) && top(node) > top(newsHeading));
       const newsNodes = nodes.filter(node => top(node) >= top(newsHeading)-1 && (!footer || top(node) < top(footer)-1));
+      if (version === 'v1400' || version === 'v1024') newsNodes.forEach(node => node.style.setProperty('translate','0 0','important'));
       const dividers = newsNodes.filter(node => node.classList.contains('rectangle') && Number.parseFloat(getComputedStyle(node).height) <= 2).sort((a,b) => top(a)-top(b));
       const firstDivider = dividers[0];
       if (!firstDivider) return;
       const stacked = version === 'v768' || version === 'v390';
+      const desktop = version === 'v1400' || version === 'v1024';
       const columnWidth = (config.width-config.padding*2-config.gap)/2;
       const listLeft = version === 'v390' ? 0 : config.padding+columnWidth+config.gap;
       const listRight = version === 'v390' ? config.width : config.width-config.padding;
       const listWidth = listRight-listLeft;
       const photo = newsNodes.find(node => node.classList.contains('photo-effect'));
       if (photo) photo.classList.add('news-photo');
+      const textFrame = desktop ? newsNodes.find(node => node.classList.contains('frame') && node.dataset.name === 'Frame 67') : null;
+      const desktopRowHeight = {v1400:43.75,v1024:32}[version];
+      const newsGridTop = desktop
+        ? top(newsHeading)+(Number.parseFloat(getComputedStyle(newsHeading).height) || 0)+32
+        : null;
+      if (photo && textFrame) {
+        const textHeight = Number.parseFloat(getComputedStyle(textFrame).height) || 0;
+        const photoHeight = desktop ? desktopRowHeight*(dividers.length-1) : textHeight;
+        photo.style.setProperty('height',`${photoHeight}px`,'important');
+        photo.style.setProperty('top',`${desktop ? newsGridTop : top(textFrame)}px`,'important');
+        if (desktop) textFrame.style.setProperty('height',`${photoHeight}px`,'important');
+      }
       if (photo && version !== 'v390') place(photo,config.padding,columnWidth);
       dividers.forEach(node => {
         place(node,listLeft,listWidth);
+        node.style.setProperty('display','block','important');
         node.style.setProperty('height','1px','important');
         node.style.setProperty('background-color','#dedede','important');
         node.style.setProperty('transform','none','important');
@@ -978,7 +934,7 @@
         const dateWidth = stacked ? listWidth-inner*2 : config.dateColumn-12;
         place(node,listLeft+inner,dateWidth);
         node.dataset.newsRole = 'date';
-        node.style.setProperty('height','20px','important');
+        node.style.setProperty('height',desktop ? `${desktopRowHeight}px` : '20px','important');
         node.style.setProperty('text-align',version === 'v390' ? 'right' : 'left','important');
         const title = titles[index];
         if (!title) return;
@@ -986,33 +942,33 @@
         const titleWidth = stacked ? listWidth-inner*2 : listWidth-config.dateColumn;
         place(title,titleLeft,titleWidth);
         title.dataset.newsRole = 'title';
-        const titleSize = {v1400:18,v1024:18,v768:16,v390:14}[version];
-        const titleLine = {v1400:22,v1024:22,v768:20,v390:17}[version];
+        const titleSize = {v1400:14.5833,v1024:10.6667,v768:16,v390:14}[version];
+        const titleLine = {v1400:20,v1024:14,v768:20,v390:17}[version];
         title.style.setProperty('font-size',`${titleSize}px`,'important');
         title.style.setProperty('line-height',`${titleLine}px`,'important');
         title.querySelectorAll('span').forEach(span => {
           span.style.setProperty('font-size',`${titleSize}px`,'important');
           span.style.setProperty('line-height',`${titleLine}px`,'important');
         });
-        title.style.setProperty('display','-webkit-box','important');
+        title.style.setProperty('display',desktop ? 'block' : '-webkit-box','important');
         title.style.setProperty('-webkit-box-orient','vertical','important');
-        title.style.setProperty('-webkit-line-clamp','2','important');
+        title.style.setProperty('-webkit-line-clamp',desktop ? '1' : '2','important');
         title.style.setProperty('overflow','hidden','important');
         title.style.setProperty('text-overflow','ellipsis','important');
-        title.style.setProperty('white-space','normal','important');
-        title.querySelectorAll('span').forEach(span => span.style.setProperty('white-space','normal','important'));
+        title.style.setProperty('white-space',desktop ? 'nowrap' : 'normal','important');
+        title.querySelectorAll('span').forEach(span => span.style.setProperty('white-space',desktop ? 'nowrap' : 'normal','important'));
       });
       const cssHeight = node => Number.parseFloat(getComputedStyle(node).height) || 0;
       const photoHeight = photo && version !== 'v390' ? cssHeight(photo) : 0;
-      const rowHeight = photoHeight ? photoHeight/(dividers.length-1) : {v1400:84,v1024:84,v768:100,v390:90}[version];
+      const rowHeight = desktop ? desktopRowHeight : photoHeight ? photoHeight/(dividers.length-1) : {v768:100,v390:90}[version];
       const rowGap = stacked ? 8 : 0;
       const titleLineHeight = Math.max(0,...titles.map(node => Number.parseFloat(getComputedStyle(node).lineHeight) || 0));
-      const titleSlot = titleLineHeight*2;
+      const titleSlot = titleLineHeight*(desktop ? 1 : 2);
       const maxDateHeight = Math.max(0,...dates.map(cssHeight));
       const stackedContentHeight = titleSlot+rowGap+maxDateHeight;
-      const alignmentReference = rowFrames[0] || firstDivider;
+      const alignmentReference = textFrame || rowFrames[0] || firstDivider;
       const alignmentDelta = photoHeight ? top(photo)-top(alignmentReference) : 0;
-      const firstTop = top(firstDivider)+alignmentDelta;
+      const firstTop = desktop ? newsGridTop : top(firstDivider)+alignmentDelta;
       const lastDivider = dividers.at(-1);
       const oldLastTop = top(lastDivider);
       const newLastTop = firstTop+(dividers.length-1)*rowHeight;
@@ -1023,13 +979,22 @@
       });
       titles.forEach((title,index) => {
         const rowTop = firstTop+index*rowHeight;
-        title.style.setProperty('height',`${titleSlot}px`,'important');
-        title.style.setProperty('top',`${stacked ? rowTop+(rowHeight-stackedContentHeight)/2 : rowTop+(rowHeight-titleSlot)/2}px`,'important');
+        title.style.setProperty('height',stacked ? `${titleSlot}px` : 'auto','important');
+        if (!stacked) title.style.setProperty('max-height',`${titleSlot}px`,'important');
+        const titleHeight = cssHeight(title);
+        const titleTop = stacked
+          ? rowTop+(rowHeight-stackedContentHeight)/2
+          : rowTop+(rowHeight-titleHeight)/2;
+        title.style.setProperty('top',`${titleTop}px`,'important');
         const date = dates[index];
         if (date) {
+          if (!stacked) {
+            date.style.setProperty('height',`${titleLineHeight}px`,'important');
+            date.style.setProperty('line-height',`${titleLineHeight}px`,'important');
+          }
           const dateTop = stacked
             ? rowTop+(rowHeight-stackedContentHeight)/2+titleSlot+rowGap
-            : rowTop+(rowHeight-cssHeight(date))/2;
+            : titleTop;
           date.style.setProperty('top',`${dateTop}px`,'important');
         }
       });
@@ -1040,7 +1005,7 @@
         });
         root.style.height = `${Number.parseFloat(root.style.height)+newsDelta}px`;
       }
-      let newsButton = nodes.find(node => node.classList.contains('button-text') && normalize(node.textContent).toLowerCase() === 'все новости');
+      let newsButton = nodes.find(node => node.classList.contains('button-text') && ['все новости','посмотреть все'].includes(normalize(node.textContent).toLowerCase()));
       if (!newsButton && version === 'v390') {
         newsButton = document.createElement('div');
         newsButton.className = 'node text button-text';
@@ -1049,7 +1014,9 @@
         root.append(newsButton);
       }
       if (newsButton) {
+        if (desktop) newsButton.textContent = 'Посмотреть все';
         newsButton.style.setProperty('top',`${top(firstDivider)-24-cssHeight(newsButton)}px`,'important');
+        newsButton.style.setProperty('right',`${config.padding}px`,'important');
         if (version === 'v390') {
           newsButton.style.setProperty('left','auto','important');
           newsButton.style.setProperty('right','20px','important');
@@ -1069,24 +1036,38 @@
       const end = homeSectionHeading(root,'Новости');
       if (!start || !end) return;
       const nodes = [...root.querySelectorAll(':scope > .node')].filter(node => top(node) >= top(start)-1 && top(node) < top(end)-1);
+      const desktop = root.classList.contains('v1400');
       const compact = root.classList.contains('v1024');
-      const titleSize = compact ? 24 : 28;
-      const titleLine = compact ? 29 : 34;
+      const tablet = root.classList.contains('v768');
+      const mobile = root.classList.contains('v390');
+      const titleSize = compact ? 20 : tablet ? 16 : mobile ? 20 : 28;
+      const titleLine = compact ? 24 : tablet ? 21 : mobile ? 26 : 34;
+      const titleSlot = compact ? 72 : tablet ? 63 : mobile ? 78 : desktop ? 102 : 0;
       const cards = [];
       pairs.forEach((pair,pairIndex) => {
         const title = nodes.find(node => node.classList.contains('text') && (node.dataset.name || '').startsWith(pair.title));
         const description = nodes.find(node => node.classList.contains('text') && (node.dataset.name || '').startsWith(pair.description));
         const frame = nodes.find(node => node.classList.contains('frame') && node.dataset.name === pair.frame);
         if (!title || !description || !frame) return;
-        if (compact) {
-          const frameLeft = 22+pairIndex*(479+22);
+        if (desktop || compact || tablet || mobile) {
+          const frameWidth = desktop ? 664 : compact ? 452 : tablet ? 356 : 350;
+          const frameGap = desktop ? 24 : compact ? 20 : 20;
+          const frameLeft = mobile ? 20 : (desktop ? 24 : compact ? 50 : 18)+pairIndex*(frameWidth+frameGap);
+          const inset = desktop ? 24 : compact ? 16 : tablet ? 8 : 12;
+          const insetY = desktop || compact || tablet ? 16 : 12;
           frame.style.setProperty('left',`${frameLeft}px`,'important');
-          frame.style.setProperty('width','479px','important');
+          frame.style.setProperty('width',`${frameWidth}px`,'important');
           [title,description].forEach(node => {
-            node.style.setProperty('left',`${frameLeft+16}px`,'important');
-            node.style.setProperty('width','447px','important');
+            node.style.setProperty('left',`${frameLeft+inset}px`,'important');
+            node.style.setProperty('width',`${frameWidth-inset*2}px`,'important');
+            node.style.setProperty('max-width',`${frameWidth-inset*2}px`,'important');
+            node.style.setProperty('box-sizing','border-box','important');
           });
-          title.style.setProperty('top',`${top(frame)+16}px`,'important');
+          title.style.setProperty('top',`${top(frame)+insetY}px`,'important');
+          if (tablet) [title,description].forEach(node => {
+            node.style.setProperty('width','260px','important');
+            node.style.setProperty('max-width','260px','important');
+          });
         }
         title.dataset.accreditationTitle = 'true';
         title.style.setProperty('font-family','Merriweather','important');
@@ -1094,9 +1075,10 @@
         title.style.setProperty('font-weight','400','important');
         title.style.setProperty('line-height',`${titleLine}px`,'important');
         title.style.setProperty('letter-spacing',`${-.03*titleSize}px`,'important');
-        title.style.setProperty('height',compact ? '87px' : 'auto','important');
-        title.style.setProperty('text-wrap','balance','important');
-        if (root.classList.contains('v390') && pair.frame === 'Frame 55' && !title.textContent.includes('\u00ad')) {
+        title.style.setProperty('height','auto','important');
+        title.style.setProperty('text-wrap',mobile ? 'wrap' : 'balance','important');
+        if (mobile || tablet) title.style.setProperty('text-transform','none','important');
+        if (mobile && pair.frame === 'Frame 55' && !title.textContent.includes('\u00ad')) {
           title.innerHTML = title.innerHTML.replace('саморегулируемых','само&shy;регулируемых');
           title.style.setProperty('hyphens','manual','important');
         }
@@ -1105,34 +1087,55 @@
           span.style.setProperty('font-size',`${titleSize}px`,'important');
           span.style.setProperty('font-weight','400','important');
           span.style.setProperty('line-height',`${titleLine}px`,'important');
+          if (mobile || tablet) span.style.setProperty('text-transform','none','important');
         });
-        if (compact) {
+        if (compact || tablet || mobile) {
           [description,...description.querySelectorAll('span')].forEach(node => {
-            node.style.setProperty('font-size','16px','important');
-            node.style.setProperty('line-height','24px','important');
+            node.style.setProperty('font-size',compact ? '14px' : tablet ? '12px' : '14px','important');
+            node.style.setProperty('line-height',compact ? '20px' : mobile ? '24px' : tablet ? '18px' : '21px','important');
+            if (mobile) node.style.setProperty('letter-spacing','0','important');
           });
-          description.style.setProperty('height','auto','important');
         }
-        const descriptionTop = top(title)+(compact ? 87 : title.getBoundingClientRect().height)+12;
+        if (desktop || compact || tablet || mobile) description.style.setProperty('height','auto','important');
+        const actualTitleHeight = title.getBoundingClientRect().height;
+        const effectiveTitleSlot = Math.max(titleSlot,actualTitleHeight);
+        title.style.setProperty('height',`${effectiveTitleSlot}px`,'important');
+        const descriptionTop = top(title)+effectiveTitleSlot+(mobile ? 8 : 12);
         description.style.setProperty('top',`${descriptionTop}px`,'important');
-        const requiredHeight = descriptionTop+description.getBoundingClientRect().height-top(frame)+(compact ? 16 : 20);
+        const descriptionHeight = Number.parseFloat(getComputedStyle(description).height) || 0;
+        const bottomInset = mobile ? 30 : tablet ? 28 : compact ? 16 : 20;
+        const requiredHeight = descriptionTop+descriptionHeight-top(frame)+bottomInset;
         frame.style.setProperty('height',`${requiredHeight}px`,'important');
         cards.push({frame,title,description});
       });
       if (cards.length !== pairs.length) return;
-      const equalHeight = Math.max(...cards.map(card => card.frame.getBoundingClientRect().height));
-      const equalWidth = Math.min(...cards.map(card => card.frame.getBoundingClientRect().width));
+      const equalHeight = Math.max(...cards.map(card => Number.parseFloat(getComputedStyle(card.frame).height) || 0));
+      const equalWidth = Math.min(...cards.map(card => Number.parseFloat(getComputedStyle(card.frame).width) || 0));
       cards.forEach(card => {
         card.frame.style.setProperty('height',`${equalHeight}px`,'important');
         card.frame.style.setProperty('width',`${equalWidth}px`,'important');
       });
-      if (root.classList.contains('v390')) {
+      if (mobile) {
         const [first,second] = cards;
-        const delta = top(first.frame)+equalHeight+20-top(second.frame);
+        const delta = top(first.frame)+equalHeight+16-top(second.frame);
         if (Math.abs(delta) > .01) {
           [second.frame,second.title,second.description].forEach(node => {
             node.style.setProperty('top',`${top(node)+delta}px`,'important');
           });
+        }
+        if (getComputedStyle(root).display !== 'none') {
+          const oldNewsTop = top(end);
+          const rootBounds = root.getBoundingClientRect();
+          const rootScale = rootBounds.width/(Number.parseFloat(root.dataset.width) || 390) || 1;
+          const visualTop = node => (node.getBoundingClientRect().top-rootBounds.top)/rootScale;
+          const visualBottom = node => (node.getBoundingClientRect().bottom-rootBounds.top)/rootScale;
+          const newsDelta = Math.max(...cards.map(card => visualBottom(card.frame)))+50-visualTop(end);
+          if (Math.abs(newsDelta) > .01) {
+            [...root.querySelectorAll(':scope > .node')].forEach(node => {
+              if (top(node) >= oldNewsTop-1) node.style.setProperty('top',`${top(node)+newsDelta}px`,'important');
+            });
+            root.style.height = `${(Number.parseFloat(root.style.height) || 0)+newsDelta}px`;
+          }
         }
       }
     });
@@ -1142,7 +1145,7 @@
   const initNewsPageLinks = () => {
     const open = () => { window.location.href = 'news.html'; };
     document.querySelectorAll('.page-index .button-text').forEach(button => {
-      if (button.textContent.replace(/\s+/g,' ').trim().toLowerCase() !== 'все новости') return;
+      if (!['все новости','посмотреть все'].includes(button.textContent.replace(/\s+/g,' ').trim().toLowerCase())) return;
       button.setAttribute('role','link');
       button.setAttribute('tabindex','0');
       button.style.cursor = 'pointer';
@@ -1212,10 +1215,10 @@
     </div>`;
   const initContactForm = () => {
     const configs = {
-      v1400:{width:1400,height:500},
-      v1024:{width:1024,height:500},
-      v768:{width:768,height:650},
-      v390:{width:390,height:650},
+      v1400:{width:1400,height:565},
+      v1024:{width:1024,height:640},
+      v768:{width:768,height:612},
+      v390:{width:390,height:608},
     };
     const top = node => Number.parseFloat(node?.style.top) || 0;
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
@@ -1238,11 +1241,166 @@
       form.style.left = '0px';
       form.style.width = `${config.width}px`;
       form.style.height = `${config.height}px`;
-      form.innerHTML = contactFormMarkup(version === 'v1400' || version === 'v1024');
+      form.innerHTML = contactFormMarkup(version === 'v1400');
       root.append(form);
     });
   };
   initContactForm();
+
+  /* Общий десктопный хедер; мобильные версии остаются без изменений. */
+  const initUnifiedHeader = () => {
+    document.querySelectorAll('body > .adaptive').forEach(root => {
+      const baseWidth = Number.parseFloat(root.dataset.width) || 0;
+      const fluidRoot = document.body.classList.contains('page-index') || (document.body.classList.contains('page-projects') && innerWidth >= 1200);
+      const scale = innerWidth >= 900 && baseWidth > 0 && (fluidRoot || baseWidth > innerWidth) ? innerWidth/baseWidth : 1;
+      root.style.zoom = scale === 1 ? '' : String(scale);
+    });
+    const current = document.body.classList.contains('page-projects') ? 'projects.html' : document.body.classList.contains('page-team') ? 'team.html' : document.body.classList.contains('page-vacancies') ? 'vacancies.html' : document.body.classList.contains('page-offices') ? 'offices.html' : '';
+    const markCurrent = link => {
+      const active = Boolean(current && link.getAttribute('href') === current);
+      if (active) link.setAttribute('aria-current','page');
+      else link.removeAttribute('aria-current');
+    };
+    document.querySelectorAll('.news-site-nav a,.vacancy-nav a').forEach(markCurrent);
+
+    let sharedHeader = document.body.querySelector(':scope > .shared-site-header');
+    if (!sharedHeader) {
+      sharedHeader = document.createElement('header');
+      sharedHeader.className = 'shared-site-header';
+      sharedHeader.innerHTML = `
+        <a class="shared-site-logo" href="index.html" aria-label="Проспект-В, на главную">Проспект-В</a>
+        <nav class="shared-site-nav" aria-label="Основная навигация">
+          <a href="projects.html">Проекты</a>
+          <a href="team.html">Команда</a>
+          <a href="vacancies.html">Вакансии</a>
+          <a href="offices.html">Офисы</a>
+        </nav>
+        <button class="shared-site-discuss button-text" type="button" data-name="ОБСУДИТЬ ПРОЕКТ">Обсудить проект</button>`;
+      document.body.prepend(sharedHeader);
+    }
+    const compactSharedHeader = innerWidth < 900 && (document.body.classList.contains('page-team') || document.body.classList.contains('page-vacancies'));
+    sharedHeader.inert = innerWidth < 900 && !compactSharedHeader;
+    sharedHeader.querySelectorAll('.shared-site-nav a').forEach(markCurrent);
+    if (document.body.classList.contains('page-index')) sharedHeader.querySelector('.shared-site-logo').setAttribute('aria-current','page');
+    else sharedHeader.querySelector('.shared-site-logo').removeAttribute('aria-current');
+    document.querySelectorAll('.vacancy-header,.news-site-header,.vector-nav').forEach(node => node.classList.add('shared-legacy-header'));
+
+    /* На растровых страницах используем уже существующие навигационные ссылки. */
+    document.querySelectorAll(':is(.page-team,.page-offices) .vector-nav').forEach(nav => {
+      const labels = {
+        'nav-logo':'Проспект-В',
+        'nav-projects':'Проекты',
+        'nav-team':'Команда',
+        'nav-vacancies':'Вакансии',
+        'nav-offices':'Офисы',
+      };
+      Object.entries(labels).forEach(([className,label]) => {
+        const link = nav.querySelector(`.${className}`);
+        if (!link) return;
+        link.textContent = label;
+        link.setAttribute('aria-label',label);
+        markCurrent(link);
+      });
+      const items = [...nav.querySelectorAll('.nav-projects,.nav-team,.nav-vacancies,.nav-offices')];
+      let links = nav.querySelector('.vector-nav-links');
+      if (!links && items.length === 4) {
+        links = document.createElement('div');
+        links.className = 'vector-nav-links';
+        nav.insertBefore(links,items[0]);
+        items.forEach(item => links.append(item));
+      }
+      if (!nav.querySelector('.vector-discuss')) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'vector-discuss button-text';
+        button.dataset.name = 'ОБСУДИТЬ ПРОЕКТ';
+        button.textContent = 'Обсудить проект';
+        nav.append(button);
+      }
+    });
+
+    const configs = {
+      v1400:{width:1400,navWidth:570,top:10,homePadding:24},
+      v1024:{width:1024,navWidth:435,top:20,homePadding:22},
+    };
+    const place = (node,values) => {
+      if (!node) return;
+      Object.entries(values).forEach(([property,value]) => node.style.setProperty(property,typeof value === 'number' ? `${value}px` : value,'important'));
+    };
+    const typography = (node,{size,line,weight,spacing = -.6,color = '#000'}) => {
+      if (!node) return;
+      Object.entries({
+        'font-family':'Geist','font-size':`${size}px`,'font-weight':String(weight),'letter-spacing':`${spacing}px`,'line-height':`${line}px`,color,'mix-blend-mode':'normal','text-transform':'uppercase','text-align':'left','white-space':'nowrap',
+      }).forEach(([property,value]) => node.style.setProperty(property,value,'important'));
+    };
+    document.querySelectorAll(':is(.page-index,.page-projects) .adaptive').forEach(root => {
+      const version = Object.keys(configs).find(name => root.classList.contains(name));
+      const config = configs[version];
+      if (!config) return;
+      const nodes = [...root.querySelectorAll(':scope > .node')].filter(node => (Number.parseFloat(node.style.top) || 0) < 100);
+      const byName = name => nodes.find(node => node.dataset.name === name);
+      const logo = byName('Проспект-В');
+      const navigation = byName('Navigation');
+      const buttonFrame = byName('Discuss Project');
+      const button = byName('ОБСУДИТЬ ПРОЕКТ');
+      const line = byName('Rectangle 2085655706');
+      const menuItems = ['Проекты','Команда','Вакансии','ОФИСЫ'].map(name => byName(name) || (name === 'ОФИСЫ' ? byName('Офисы') : null));
+      if (!logo || !navigation || !button || !line || menuItems.some(node => !node)) return;
+      const home = document.body.classList.contains('page-index');
+      const padding = home ? config.homePadding : 50;
+      const navLeft = (config.width-config.navWidth-55)/2;
+      const buttonLeft = config.width-padding-209;
+      const itemWidths = [98,97,105,75];
+      const itemGap = (config.navWidth-itemWidths.reduce((sum,value) => sum+value,0))/3;
+      place(byName('Frame 195'),{left:padding,top:config.top,width:config.width-padding*2,height:29});
+      place(logo,{left:padding,top:config.top,width:154,height:29});
+      typography(logo,{size:24,line:28.8,weight:500,spacing:0});
+      place(navigation,{left:navLeft,top:config.top+2.5,width:config.navWidth,height:24});
+      let itemLeft = navLeft;
+      menuItems.forEach((node,index) => {
+        place(node,{left:itemLeft,top:config.top+2.5,width:itemWidths[index],height:24});
+        typography(node,{size:20,line:24,weight:node.getAttribute('href') === current ? 800 : 400,color:home ? '#fff' : '#000'});
+        markCurrent(node);
+        itemLeft += itemWidths[index]+itemGap;
+      });
+      place(buttonFrame,{left:buttonLeft,top:config.top+2,width:209,height:25});
+      place(button,{left:buttonLeft,top:config.top+2,width:184,height:24});
+      typography(button,{size:20,line:24,weight:600});
+      if (home && version === 'v1024') {
+        [logo,button].forEach(node => {
+          node.style.setProperty('color','#fff','important');
+          node.style.setProperty('mix-blend-mode','exclusion','important');
+        });
+      }
+      place(line,{left:home ? 0 : 50,top:69,width:home ? config.width : config.width-100,height:1,'background-color':'#dedede'});
+      [byName('Frame 195'),logo,navigation,...menuItems,buttonFrame,button,line].filter(Boolean).forEach(node => node.classList.add('shared-legacy-header'));
+      if (home) {
+        const heroBackdrop = byName('Frame 45');
+        if (heroBackdrop) {
+          place(heroBackdrop,{left:(config.width-795)/2,width:795});
+          if (version === 'v1024') {
+            root.style.setProperty('--hero-content-scale','1');
+            const leftText = root.querySelector(':scope > .n609_3374');
+            const rightText = root.querySelector(':scope > .n609_3375');
+            place(leftText,{left:160});
+            place(rightText,{left:608});
+          }
+        }
+        const backdrop = byName('Frame 1000002634') || byName('Frame 1000002633');
+        place(backdrop,{'background-color':'transparent','z-index':'0'});
+        [byName('Frame 195'),logo,navigation,...menuItems,buttonFrame,button,line].filter(Boolean).forEach(node => node.style.setProperty('z-index','6','important'));
+      }
+    });
+    if (document.body.classList.contains('page-index')) {
+      const root = [...document.querySelectorAll('body > .adaptive')].find(node => getComputedStyle(node).display !== 'none');
+      const backdrop = root?.querySelector(':scope > .n609_2763,:scope > .n609_3369');
+      if (backdrop) {
+        const rect = backdrop.getBoundingClientRect();
+        sharedHeader.style.background = `linear-gradient(90deg,#fff 0,#fff ${rect.left}px,#181818 ${rect.left}px,#181818 ${rect.right}px,#fff ${rect.right}px)`;
+      }
+    }
+  };
+  initUnifiedHeader();
   const initContactDrawer = () => {
     const layer = document.createElement('div');
     layer.className = 'contact-drawer-layer';
@@ -1346,7 +1504,7 @@
   initSectionSubtitles();
   const initHomeSectionSpacing = () => {
     const roots = [...document.querySelectorAll('.page-index .adaptive')];
-    const targets = {v1400:120,v1024:90,v768:65,v390:35};
+    const targets = {v1400:120,v1024:90,v768:65,v390:50};
     const projectGaps = {v1400:64,v1024:56,v768:42,v390:34};
     const top = node => Number.parseFloat(node?.style.top) || 0;
     const physicalTop = node => Number.parseFloat(getComputedStyle(node).top) || top(node);
@@ -1361,6 +1519,9 @@
       return true;
     };
     const layout = () => {
+      /* Мобильную сетку пересчитывает только initMobileLayout: повторный
+         desktop-layout на resize сдвигал секции и ломал единый ритм. */
+      if (innerWidth < 900) return;
       const root = roots.find(item => getComputedStyle(item).display !== 'none');
       if (!root) return;
       const version = Object.keys(targets).find(name => root.classList.contains(name));
@@ -1375,16 +1536,16 @@
       const vacancyHeading = homeSectionHeading(root,'Вакансии');
       const vacancyButton = nodes.find(node => node.classList.contains('button-text') && node.textContent.trim().toUpperCase() === 'ВСЕ ВАКАНСИИ');
       const newsHeading = homeSectionHeading(root,'Новости');
-      const newsButton = nodes.find(node => node.classList.contains('button-text') && node.textContent.replace(/\s+/g,' ').trim().toLowerCase() === 'все новости');
+      const newsButton = nodes.find(node => node.classList.contains('button-text') && ['все новости','посмотреть все'].includes(node.textContent.replace(/\s+/g,' ').trim().toLowerCase()));
       const newsButtonFrame = newsButton ? nodes.find(node => node.classList.contains('frame') && node.dataset.name === 'button' && Math.abs(canonicalTop.get(node)-canonicalTop.get(newsButton)) < 2) : null;
       const sections = [
         {node:homeSectionHeading(root,'Наша история')},
         {node:homeSectionHeading(root,'Реставрационные услуги') || drum,visible:drum},
         {node:projectHeading,visible:projectTitle || firstProjectCard || projectHeading},
         {node:galleryAnchor || homeSectionHeading(root,'Галерея'),visible:galleryAnchor},
-        {node:vacancyHeading,visible:vacancyButton || vacancyHeading},
+        {node:vacancyHeading,visible:['v768','v390'].includes(version) ? vacancyHeading : vacancyButton || vacancyHeading},
         {node:homeSectionHeading(root,'Аккредитации')},
-        {node:newsHeading,visible:newsButton || newsHeading},
+        {node:newsHeading,visible:['v768','v390'].includes(version) ? newsHeading : newsButton || newsHeading},
       ].filter(section => section.node);
       const groupMap = new Map();
       sections.forEach((section,index) => {
@@ -1405,6 +1566,14 @@
         nodes.filter(node => ['Frame 54','Frame 55'].includes(node.dataset.name)
           || ['Лицензия Министерства','«Бессрочная лицензия','Свидетельства о','«Допуск к'].some(prefix => (node.dataset.name || '').startsWith(prefix)))
           .forEach(node => groupMap.set(node,accreditationIndex));
+      }
+      const vacancyIndex = sections.findIndex(section => section.node === vacancyHeading);
+      if (vacancyIndex >= 0 && accreditationIndex > vacancyIndex && vacancyButton) {
+        groupMap.set(vacancyButton,vacancyIndex);
+        const start = canonicalTop.get(vacancyButton);
+        const end = canonicalTop.get(sections[accreditationIndex].node);
+        nodes.filter(node => node.classList.contains('rectangle') && height(node) <= 2 && canonicalTop.get(node) >= start-1 && canonicalTop.get(node) < end-1)
+          .forEach(node => groupMap.set(node,vacancyIndex));
       }
       if (galleryIndex >= 0) {
         const galleryStage = root.querySelector(':scope > .gallery-stage');
@@ -1442,6 +1611,94 @@
           if (groupMap.get(node) === projectIndex && canonicalTop.get(node) >= canonicalTop.get(firstProjectCard)-1) node.style.setProperty('top',`${top(node)-excess}px`,'important');
         });
       }
+      if (version === 'v1400' || version === 'v1024') {
+        const normalize = value => (value || '').replace(/\s+/g,' ').trim().toLowerCase();
+        const projectButton = nodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'больше проектов');
+        const designWidth = version === 'v1400' ? 1400 : 1024;
+        const projectHeader = projectTitle ? nodes.filter(node => {
+          const nodeHeight = height(node);
+          return node.classList.contains('frame') && Math.abs(top(node)-top(projectTitle)) < 2 && (Number.parseFloat(getComputedStyle(node).width) || 0) > designWidth*.8 && nodeHeight >= 60 && nodeHeight <= 180;
+        }).sort((a,b) => height(b)-height(a))[0] : null;
+        const nextDivider = button => button ? nodes.filter(node => node.classList.contains('rectangle') && height(node) <= 2 && top(node) >= top(button)+height(button)-1).sort((a,b) => top(a)-top(b))[0] : null;
+        const alignButton = (button,reference,referenceEdge) => {
+          if (!button || !reference) return;
+          const oldTop = top(button);
+          const edge = referenceEdge === 'bottom' ? top(reference)+height(reference) : top(reference);
+          const targetTop = edge-24-height(button);
+          const delta = targetTop-oldTop;
+          button.style.setProperty('top',`${targetTop}px`,'important');
+          nodes.filter(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs(top(node)-oldTop) < 3).forEach(frame => {
+            frame.style.setProperty('top',`${top(frame)+delta}px`,'important');
+          });
+        };
+        alignButton(projectButton,projectHeader,'bottom');
+        alignButton(vacancyButton,nextDivider(vacancyButton),'top');
+        alignButton(newsButton,nextDivider(newsButton),'top');
+        const actionPadding = version === 'v1400' ? 36.4583 : 26.6667;
+        [projectButton,vacancyButton,newsButton].filter(Boolean).forEach(button => {
+          button.style.setProperty('left','auto','important');
+          button.style.setProperty('right',`${actionPadding}px`,'important');
+          nodes.filter(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs(top(node)-top(button)) < 3).forEach(frame => {
+            frame.style.setProperty('left','auto','important');
+            frame.style.setProperty('right',`${actionPadding}px`,'important');
+          });
+        });
+        if (newsButton && newsHeading) {
+          const oldTop = top(newsButton);
+          const targetTop = top(newsHeading)+height(newsHeading)-height(newsButton);
+          const delta = targetTop-oldTop;
+          newsButton.style.setProperty('top',`${targetTop}px`,'important');
+          nodes.filter(node => node.classList.contains('frame') && node.dataset.name === 'button' && Math.abs(top(node)-oldTop) < 3).forEach(frame => {
+            frame.style.setProperty('top',`${top(frame)+delta}px`,'important');
+          });
+        }
+        if (version === 'v1024') {
+          const headerGap = 32;
+          const historyHeading = homeSectionHeading(root,'Наша история');
+          const serviceHeading = homeSectionHeading(root,'Реставрационные услуги');
+          const accreditationHeading = homeSectionHeading(root,'Аккредитации');
+          const galleryHeading = homeSectionHeading(root,'Галерея');
+          if (galleryHeading && galleryIndex >= 0) groupMap.set(galleryHeading,galleryIndex);
+          const vacancyDivider = nextDivider(vacancyButton);
+          const newsDivider = nextDivider(newsButton);
+          const galleryContent = root.querySelector(':scope > .gallery-stage') || galleryAnchor;
+          const accreditationContent = nodes.find(node => node.dataset.name === 'Frame 54');
+          const historyContent = nodes.find(node => node.classList.contains('n609_3385'));
+          const headerRows = [
+            {heading:historyHeading,content:historyContent,sectionIndex:sections.findIndex(section => section.node === historyHeading)},
+            {heading:serviceHeading,content:drum,sectionIndex:serviceIndex},
+            {heading:projectHeading,button:projectButton,content:projectTitle,sectionIndex:projectIndex},
+            {heading:galleryHeading,content:galleryContent,sectionIndex:galleryIndex},
+            {heading:vacancyHeading,button:vacancyButton,content:vacancyDivider,sectionIndex:vacancyIndex},
+            {heading:accreditationHeading,content:accreditationContent,sectionIndex:accreditationIndex},
+            {heading:newsHeading,button:newsButton,content:newsDivider,sectionIndex:newsIndex},
+          ];
+          headerRows.forEach(row => {
+            if (!row.heading || !row.content || row.sectionIndex < 0) return;
+            const actionNodes = new Set([row.heading]);
+            if (row.button) {
+              groupMap.set(row.button,row.sectionIndex);
+              const oldButtonTop = top(row.button);
+              const targetButtonTop = physicalTop(row.heading)+height(row.heading)-height(row.button);
+              const buttonDelta = targetButtonTop-oldButtonTop;
+              row.button.style.setProperty('top',`${targetButtonTop}px`,'important');
+              actionNodes.add(row.button);
+              nodes.filter(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs(top(node)-oldButtonTop) < 3).forEach(frame => {
+                frame.style.setProperty('top',`${top(frame)+buttonDelta}px`,'important');
+                groupMap.set(frame,row.sectionIndex);
+                actionNodes.add(frame);
+              });
+            }
+            const contentDelta = physicalTop(row.heading)+height(row.heading)+headerGap-physicalTop(row.content);
+            if (Math.abs(contentDelta) <= .01) return;
+            nodes.forEach(node => {
+              if (groupMap.get(node) === row.sectionIndex && !actionNodes.has(node)) node.style.setProperty('top',`${top(node)+contentDelta}px`,'important');
+            });
+            if (row.sectionIndex === sections.length-1) root.style.height = `${(Number.parseFloat(root.style.height) || 0)+contentDelta}px`;
+          });
+          root.dataset.headerContentGap = String(headerGap);
+        }
+      }
       sections.slice(0,-1).forEach((section,index) => {
         const next = sections[index+1];
         const sectionNodes = nodes.filter(node => groupMap.get(node) === index && isLayoutContent(node));
@@ -1463,9 +1720,9 @@
   initHomeSectionSpacing();
   const initFooterGrid = () => {
     const configs = {
-      v1400:{frame:'Frame 73',navX:380,navY:64,navStep:34,navWidth:107,contactX:711,contactY:65,emailY:90,addressY:145,phoneY:224,formTop:51,dividerGap:16,map:{left:959,top:51,width:393,height:224.6}},
+      v1400:{frame:'Frame 73',navX:626,navY:82,navStep:24,navWidth:58,contactX:700,contactY:82,emailY:109,addressY:145,phoneY:190,formTop:29,formLeft:37,formWidth:322,formHeight:206,dividerGap:30,map:{left:959,top:29,width:393,height:224.6}},
       v1024:{frame:'Frame 1000002558',navX:395,navY:30,navStep:34,navWidth:107,contactX:522,contactY:30,emailY:55,addressY:110,phoneY:190,formTop:240,dividerGap:54,map:{left:520,top:240,width:330,height:188.6}},
-      v768:{frame:'Frame 1000002587',navX:396,navY:27,navStep:34,navWidth:107,contactX:492,contactY:27,emailY:52,addressY:107,phoneY:187,formTop:27,dividerGap:28,map:{left:187.5,top:250,width:393,height:224.6}},
+      v768:{frame:'Frame 1000002587',navX:396,navY:27,navStep:34,navWidth:96,contactX:510,contactY:27,emailY:52,addressY:107,phoneY:187,formTop:27,dividerGap:28,map:{left:187.5,top:250,width:393,height:224.6}},
       v390:{frame:'Frame 1000002605',navX:274,navY:320,navStep:32,navWidth:96,contactX:20,contactY:320,emailY:343,addressY:395,phoneY:460,formTop:86,dividerGap:16},
     };
     const top = node => Number.parseFloat(node.style.top) || 0;
@@ -1491,10 +1748,11 @@
         if (textAlign) node.style.setProperty('text-align',textAlign,'important');
       };
       const cssHeight = node => Number.parseFloat(getComputedStyle(node).height) || 0;
-      const textSize = {v1400:16,v1024:16,v768:14,v390:12}[version];
-      const textLine = {v1400:20,v1024:20,v768:18,v390:16}[version];
+      const textSize = {v1400:12,v1024:16,v768:14,v390:14}[version];
+      const textLine = {v1400:16,v1024:20,v768:18,v390:18}[version];
       const labelSize = {v1400:10,v1024:10,v768:9,v390:9}[version];
       const labelLine = {v1400:12,v1024:12,v768:11,v390:11}[version];
+      const contactWidth = version === 'v1400' ? 160 : 240;
       const setTextMetrics = (node,size,line) => {
         if (!node) return;
         node.style.setProperty('font-size',`${size}px`,'important');
@@ -1503,17 +1761,17 @@
       };
       ['Главная','Проекты','Команда','Вакансии','ОФИСЫ'].forEach((name,index) => {
         const node = byName(name);
-        place(node,{left:config.navX,top:config.navY+index*config.navStep,width:config.navWidth,height:textLine,textAlign:version === 'v390' ? 'right' : 'left'});
+        place(node,{left:config.navX,top:config.navY+index*config.navStep,width:config.navWidth,height:textLine,textAlign:'right'});
         setTextMetrics(node,textSize,textLine);
       });
-      place(byName('Контакты'),{left:config.contactX,top:config.contactY,width:240,height:textLine});
+      place(byName('Контакты'),{left:config.contactX,top:config.contactY,width:contactWidth,height:textLine});
       setTextMetrics(byName('Контакты'),textSize,textLine);
       const email = nodes.find(node => node.classList.contains('contact-text') && (node.dataset.name || '').startsWith('Эл. почта'));
       const address = nodes.find(node => node.classList.contains('contact-text') && (node.dataset.name || '').startsWith('Главный офис'));
       const phone = nodes.find(node => node.classList.contains('contact-text') && (node.dataset.name || '').startsWith('Телефон'));
-      place(email,{left:config.contactX,top:config.emailY,width:240,height:'auto'});
-      place(address,{left:config.contactX,top:config.addressY,width:240,height:'auto'});
-      place(phone,{left:config.contactX,top:config.phoneY,width:240,height:'auto'});
+      place(email,{left:config.contactX,top:config.emailY,width:contactWidth,height:'auto'});
+      place(address,{left:config.contactX,top:config.addressY,width:contactWidth,height:'auto'});
+      place(phone,{left:config.contactX,top:config.phoneY,width:contactWidth,height:'auto'});
       [email,address,phone].filter(Boolean).forEach(node => {
         [...node.querySelectorAll('span')].forEach((span,index) => setTextMetrics(span,index === 0 ? labelSize : textSize,index === 0 ? labelLine : textLine));
       });
@@ -1553,10 +1811,10 @@
           <label class="footer-mini-field"><input name="ФИО" type="text" autocomplete="name" placeholder="ФИО" required aria-label="ФИО"></label>
           <label class="footer-mini-field"><input name="Телефон" type="tel" autocomplete="tel" inputmode="tel" placeholder="Телефон" required aria-label="Телефон"></label>
           <label class="footer-mini-consent"><input name="Согласие" type="checkbox" required><span>Я согласен на&nbsp;обработку персональных данных</span></label>
-          <button class="footer-mini-submit" type="submit"><span>ОТПРАВИТЬ</span><span aria-hidden="true">→</span></button>`;
+          <button class="footer-mini-submit" type="submit"><span>СТАТЬ ПАРТНЁРОМ</span><span aria-hidden="true">→</span></button>`;
         root.append(miniForm);
       }
-      place(root.querySelector(':scope > .footer-mini-form'),{top:config.formTop});
+      place(root.querySelector(':scope > .footer-mini-form'),{left:config.formLeft,top:config.formTop,width:config.formWidth,height:config.formHeight});
       const divider = byName('Rectangle 2085655880');
       const mainContent = [root.querySelector(':scope > .russia-map'),root.querySelector(':scope > .footer-mini-form'),phone,byName('ОФИСЫ')].filter(node => node && getComputedStyle(node).display !== 'none');
       if (divider && mainContent.length) {
@@ -1564,12 +1822,20 @@
         const dividerY = contentBottom+config.dividerGap;
         const legalSize = version === 'v390' ? 8 : version === 'v768' ? 10 : 12;
         const legalLine = version === 'v390' ? 12 : 14;
+        const legalOffset = version === 'v1400' ? 25 : 17;
         place(divider,{top:dividerY,height:1});
         ['Политика конфиденциальности','Условия использования','Политика cookie'].forEach((name,index) => {
           const node = byName(name);
-          place(node,{top:dividerY+17+(version === 'v390' ? index*22 : 0),height:legalLine,...(version === 'v390' ? {left:20,width:350,textAlign:'left'} : {})});
+          place(node,{top:dividerY+legalOffset+(version === 'v390' ? index*22 : 0),height:legalLine,...(version === 'v390' ? {left:20,width:350,textAlign:'left'} : {})});
           setTextMetrics(node,legalSize,legalLine);
         });
+      }
+      if (version === 'v1400') {
+        place(byName('Проспект-В'),{top:344});
+        const copyright = nodes.find(node => (node.dataset.name || '').startsWith('© 2009'));
+        place(byName('Frame 252'),{top:564});
+        place(copyright,{top:564});
+        place(byName('Создано Суховецкой Валерией'),{top:564});
       }
       if (version !== 'v390') return;
       place(byName('Name input background'),{left:40,top:131,width:310,height:1});
@@ -1589,11 +1855,103 @@
   };
   initFooterGrid();
   if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(initFooterGrid));
+
+  const initSharedFooter = () => {
+    let sharedFooter = document.body.querySelector(':scope > .shared-site-footer');
+    if (!sharedFooter) {
+      sharedFooter = document.createElement('footer');
+      sharedFooter.className = 'shared-site-footer site-footer';
+      sharedFooter.setAttribute('aria-label','Контакты и навигация');
+      sharedFooter.innerHTML = `
+        <div class="shared-footer-inner">
+          <div class="shared-footer-main">
+            <form class="footer-mini-form shared-footer-form" action="mailto:info@prospect-w.ru" method="post" enctype="text/plain" aria-label="Мини-форма обратной связи">
+              <label class="footer-mini-field"><input name="ФИО" type="text" autocomplete="name" placeholder="ФИО" required aria-label="ФИО"></label>
+              <label class="footer-mini-field"><input name="Телефон" type="tel" autocomplete="tel" inputmode="tel" placeholder="Телефон" required aria-label="Телефон"></label>
+              <label class="footer-mini-consent"><input name="Согласие" type="checkbox" required><span>Я согласен на&nbsp;обработку персональных данных</span></label>
+              <button class="footer-mini-submit" type="submit"><span>СТАТЬ ПАРТНЁРОМ</span><span aria-hidden="true">→</span></button>
+            </form>
+            <div class="shared-footer-links">
+              <nav class="shared-footer-nav" aria-label="Навигация в подвале">
+                <a href="index.html">Главная</a>
+                <a href="projects.html">Проекты</a>
+                <a href="team.html">Команда</a>
+                <a href="vacancies.html">Вакансии</a>
+                <a href="offices.html">Офисы</a>
+              </nav>
+              <div class="shared-footer-contacts">
+                <h2><a href="offices.html">Контакты</a></h2>
+                <div class="shared-footer-contact"><span>Эл. почта</span><a href="mailto:info@prospect-w.ru">info@prospect-w.ru</a></div>
+                <div class="shared-footer-contact"><span>Главный офис</span><p>Ленинградская область, Выборг, ул.&nbsp;Ростовская, 5</p></div>
+                <div class="shared-footer-contact"><span>Телефон</span><a href="tel:+79854540007">+7&nbsp;985&nbsp;454-00-07</a></div>
+              </div>
+            </div>
+            <div class="shared-footer-map"><img src="assets/russia-map.svg" alt="География проектов Проспект-В в России" loading="lazy"></div>
+          </div>
+          <div class="shared-footer-legal"><span>Политика конфиденциальности</span><span>Условия использования</span><span>Политика cookie</span></div>
+          <a class="shared-footer-wordmark" href="index.html" aria-label="Проспект-В, на главную">Проспект-В</a>
+          <div class="shared-footer-bottom"><span>© 2009-2026&nbsp;Проспект-В. Все права защищены.</span><span>Создано Суховецкой Валерией</span></div>
+        </div>`;
+      document.body.append(sharedFooter);
+    }
+    const compactSharedFooter = innerWidth < 900 && (document.body.classList.contains('page-team') || document.body.classList.contains('page-vacancies'));
+    sharedFooter.inert = innerWidth < 900 && !compactSharedFooter && !document.body.classList.contains('page-offices');
+    document.querySelectorAll('.adaptive .site-footer,.adaptive .footer-content,.adaptive > .footer-mini-form,.vacancy-footer,.news-adaptive-footer').forEach(node => node.classList.add('shared-legacy-footer'));
+
+    const wordmark = sharedFooter.querySelector('.shared-footer-wordmark');
+    if (innerWidth >= 900 && wordmark) {
+      wordmark.style.fontSize = '100px';
+      const range = document.createRange();
+      range.selectNodeContents(wordmark);
+      const textWidth = range.getBoundingClientRect().width;
+      const availableWidth = wordmark.getBoundingClientRect().width;
+      range.detach();
+      if (textWidth > 0 && availableWidth > 0) {
+        const fontSize = 100*availableWidth/textWidth;
+        wordmark.style.fontSize = `${fontSize}px`;
+        if (innerWidth >= 1200) sharedFooter.style.setProperty('--shared-footer-height',`${Math.max(598,400+fontSize*.9)}px`);
+      }
+    } else if (wordmark) wordmark.style.removeProperty('font-size');
+    if (innerWidth < 1200) sharedFooter.style.removeProperty('--shared-footer-height');
+
+    const root = [...document.querySelectorAll('body > .adaptive')].find(node => getComputedStyle(node).display !== 'none');
+    if (!root) return;
+    if (root.classList.contains('v1024') && root.dataset.sharedFooterCompacted !== 'true') {
+      /* Новый футер на 42 px компактнее исходного: убираем верхнюю полосу
+         старого футера из фонового макета, а не накрываем её лишним чёрным. */
+      const currentHeight = Number.parseFloat(root.style.height) || root.getBoundingClientRect().height;
+      root.style.height = `${currentHeight-42}px`;
+      root.dataset.sharedFooterCompacted = 'true';
+    }
+    const flowPage = document.body.classList.contains('page-vacancies') || document.body.classList.contains('page-news-index') || document.body.classList.contains('page-offices');
+    if (flowPage) {
+      sharedFooter.classList.remove('shared-site-footer--overlay');
+      sharedFooter.style.removeProperty('top');
+      return;
+    }
+    const rootBounds = root.getBoundingClientRect();
+    const baseWidth = Number.parseFloat(root.dataset.width) || rootBounds.width;
+    const rootScale = baseWidth ? rootBounds.width/baseWidth : 1;
+    const teamCompactHeight = innerWidth < 600 ? 641 : root.classList.contains('v768') ? 719*(innerWidth/768) : null;
+    const legacyHeight = document.body.classList.contains('page-team') && teamCompactHeight !== null
+      ? teamCompactHeight
+      : (root.classList.contains('v1024') ? 720 : 598)*rootScale;
+    const rootTop = rootBounds.top+scrollY;
+    sharedFooter.classList.add('shared-site-footer--overlay');
+    sharedFooter.style.top = `${rootTop+rootBounds.height-legacyHeight}px`;
+  };
+  initSharedFooter();
+  const scheduleSharedFooter = () => requestAnimationFrame(() => requestAnimationFrame(initSharedFooter));
+  if (document.fonts?.ready) document.fonts.ready.then(scheduleSharedFooter);
+  else scheduleSharedFooter();
+  addEventListener('resize',scheduleSharedFooter,{passive:true});
+  addEventListener('load',scheduleSharedFooter,{once:true});
+
   const initHistoryVideo = () => {
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
     const entries = [];
-    document.querySelectorAll('.page-index :is(.v1400,.v1024)').forEach(root => {
-      const frame = root.querySelector(':scope > :is(.n609_2777,.n609_3383)');
+    document.querySelectorAll('.page-index .v1400').forEach(root => {
+      const frame = root.querySelector(':scope > .n609_2777');
       if (!frame) return;
       frame.classList.add('history-video-frame');
       const video = document.createElement('video');
@@ -1632,7 +1990,6 @@
     sync();
   };
   initHistoryVideo();
-  initSectionReveals();
   const fitMobile = () => {
     document.querySelectorAll('.adaptive').forEach(page => {
       const baseWidth = Number.parseFloat(page.dataset.width) || 390;
@@ -1679,18 +2036,38 @@
       const padding = mobile ? 20 : 18;
       const contentWidth = rootWidth-padding*2;
       root.querySelectorAll('.is-hover,.card-hover,.is-photo-hover').forEach(node => node.classList.remove('is-hover','card-hover','is-photo-hover'));
-      root.querySelectorAll('.section-reveal').forEach(node => {
-        node.getAnimations().forEach(animation => animation.cancel());
-        node.classList.remove('section-reveal','is-reveal-pending','is-revealed','is-reveal-fade-only');
+      root.querySelectorAll('.photo-effect').forEach(photo => {
+        photo.style.setProperty('transform','none','important');
+        photo.style.removeProperty('--static-zoom');
       });
 
       const cards = [...root.querySelectorAll(':scope > .project-card')].sort((a,b) => top(a)-top(b));
       if (cards.length) {
-        const equalHeight = Math.max(...cards.map(cssHeight));
+        const projectHeading = homeSectionHeading(root,'Проекты');
+        const nextSection = homeSectionHeading(root,'Вакансии');
+        const vacancyAndFollowingNodes = nextSection ? [...root.querySelectorAll(':scope > .node')].filter(node => top(node) >= top(nextSection)-1) : [];
+        const projectNodes = [...root.querySelectorAll(':scope > .node')].filter(node => top(node) >= top(projectHeading)-1 && top(node) < top(nextSection)-1);
+        const years = projectNodes.filter(node => /^\[\d{4}\]$/.test(node.textContent.trim()));
+        const codes = projectNodes.filter(node => /^\[A-\d+\]$/.test(node.textContent.trim()));
+        const tabletMetadata = new Set(mobile ? [] : [...years,...codes]);
+        const dividers = cards.map(card => {
+          for (let node = card.nextElementSibling; node && !node.classList.contains('project-card'); node = node.nextElementSibling) {
+            if (node.classList.contains('rectangle') && cssHeight(node) <= 2) return node;
+          }
+          return null;
+        });
+        const equalHeight = mobile ? Math.max(...cards.map(cssHeight)) : 328;
         const firstTop = top(cards[0]);
         const button = [...root.querySelectorAll(':scope > .button-text')].find(node => normalize(node.textContent) === 'больше проектов');
         const oldButtonTop = button ? top(button) : 0;
         const buttonFrame = button ? [...root.querySelectorAll(':scope > .frame[data-name="Discuss Project"]')].find(node => Math.abs(top(node)-oldButtonTop) < 3) : null;
+        const projectLayoutNodes = new Set([...cards,...tabletMetadata]);
+        const cardMembers = new Map(cards.map(card => {
+          const oldTop = top(card);
+          const oldHeight = cssHeight(card);
+          const members = [...root.querySelectorAll(':scope > .node')].filter(node => node !== card && node !== nextSection && !dividers.includes(node) && !tabletMetadata.has(node) && top(node) >= oldTop-1 && top(node) < oldTop+oldHeight-1);
+          return [card,members];
+        }));
         cards.forEach((card,index) => {
           const oldTop = top(card);
           const oldLeft = cssLeft(card);
@@ -1698,8 +2075,9 @@
           const oldHeight = cssHeight(card);
           const newTop = firstTop+index*(equalHeight+20);
           const delta = newTop-oldTop;
-          const members = [...root.querySelectorAll(':scope > .node')].filter(node => node !== card && top(node) >= oldTop-1 && top(node) < oldTop+oldHeight-1);
+          const members = cardMembers.get(card) || [];
           members.forEach(node => {
+            projectLayoutNodes.add(node);
             const relativeLeft = cssLeft(node)-oldLeft;
             setLeft(node,padding+relativeLeft*(contentWidth/oldWidth));
             setWidth(node,cssWidth(node)*(contentWidth/oldWidth));
@@ -1713,13 +2091,73 @@
           card.style.setProperty('height',`${equalHeight}px`,'important');
           const photo = members.find(node => node.classList.contains('photo-effect'));
           if (photo) {
-            if (!mobile) photo.style.setProperty('height',`${equalHeight}px`,'important');
-            const photoTop = newTop+equalHeight-cssHeight(photo);
+            if (!mobile) photo.style.setProperty('height','240px','important');
+            const photoTop = mobile ? newTop+equalHeight-cssHeight(photo) : newTop+30;
             setTop(photo,photoTop);
-            members.filter(node => node.classList.contains('text') && /^\[(?:\d{4}|A-\d+)\]$/.test(node.textContent.trim())).forEach(node => {
+            if (mobile) members.filter(node => node.classList.contains('text') && /^\[(?:\d{4}|A-\d+)\]$/.test(node.textContent.trim())).forEach(node => {
               setTop(node,photoTop-10-cssHeight(node));
             });
           }
+          if (mobile) {
+            const title = members.find(node => node.classList.contains('text') && getComputedStyle(node).fontFamily.includes('Merriweather'));
+            if (title) {
+              setTop(title,newTop+21);
+              title.style.setProperty('height','auto','important');
+              title.style.setProperty('line-height','28px','important');
+              title.querySelectorAll('span').forEach(span => span.style.setProperty('line-height','28px','important'));
+              const firstLabel = members.find(node => node.dataset.name === 'Заказчик:');
+              if (firstLabel) setTop(firstLabel,newTop+21+cssHeight(title)+20);
+            }
+          }
+          if (!mobile) {
+            const contentLeft = padding+374;
+            const contentWidth = rootWidth-padding-contentLeft;
+            const title = members.find(node => node.classList.contains('text') && getComputedStyle(node).fontFamily.includes('Merriweather'));
+            if (title) {
+              setLeft(title,contentLeft);
+              setWidth(title,contentWidth);
+              setTop(title,newTop+30);
+              title.style.setProperty('height','auto','important');
+              title.style.setProperty('font-size','24px','important');
+              title.style.setProperty('line-height','28px','important');
+              title.querySelectorAll('span').forEach(span => {
+                span.style.setProperty('font-size','24px','important');
+                span.style.setProperty('line-height','28px','important');
+              });
+            }
+            members.filter(node => ['Заказчик:','Адрес:','Работы:'].includes(node.dataset.name)).forEach((label,rowIndex) => {
+              const value = label.nextElementSibling?.classList.contains('text') ? label.nextElementSibling : null;
+              const rowTop = newTop+112+(rowIndex === 0 ? 0 : rowIndex === 1 ? 66 : 96);
+              setLeft(label,contentLeft);
+              setWidth(label,76);
+              setTop(label,rowTop);
+              if (value) {
+                setLeft(value,contentLeft+92);
+                setWidth(value,contentWidth-92);
+                setTop(value,rowTop);
+                value.style.setProperty('transform','none','important');
+              }
+            });
+            const metadataTop = newTop+290;
+            setLeft(years[index],padding);
+            setWidth(years[index],100);
+            setTop(years[index],metadataTop);
+            if (years[index]) years[index].style.setProperty('text-align','left','important');
+            setLeft(codes[index],rootWidth-padding-100);
+            setWidth(codes[index],100);
+            setTop(codes[index],metadataTop);
+            if (codes[index]) codes[index].style.setProperty('text-align','right','important');
+          }
+          const divider = dividers[index];
+          setLeft(divider,padding);
+          setWidth(divider,rootWidth-padding*2);
+          setTop(divider,newTop+equalHeight+(mobile ? 9 : 0));
+          divider?.style.setProperty('display','block','important');
+          divider?.style.setProperty('z-index','2','important');
+          divider?.style.setProperty('right','auto','important');
+          divider?.style.setProperty('height','1px','important');
+          divider?.style.setProperty('background-color','#dedede','important');
+          divider?.style.setProperty('transform','none','important');
         });
         if (button) {
           const last = cards.at(-1);
@@ -1731,13 +2169,13 @@
             setTop(buttonFrame,buttonTop);
             setLeft(buttonFrame,(rootWidth-cssWidth(buttonFrame))/2);
           }
-          const next = homeSectionHeading(root,'Вакансии');
+          const next = nextSection;
           if (next) {
             const oldNextTop = top(next);
-            const delta = buttonTop+cssHeight(button)+35-oldNextTop;
+            const delta = buttonTop+cssHeight(button)+(mobile ? 50 : 65)-oldNextTop;
             if (Math.abs(delta) > .01) {
-              [...root.querySelectorAll(':scope > .node')].forEach(node => {
-                if (node !== button && node !== buttonFrame && top(node) >= oldNextTop-1) setTop(node,top(node)+delta);
+              vacancyAndFollowingNodes.forEach(node => {
+                if (node !== button && node !== buttonFrame && !projectLayoutNodes.has(node)) setTop(node,top(node)+delta);
               });
               root.style.height = `${(Number.parseFloat(root.style.height) || 0)+delta}px`;
             }
@@ -1746,11 +2184,16 @@
       }
 
       const newsHeading = homeSectionHeading(root,'Новости');
+      const rootBounds = root.getBoundingClientRect();
+      const rootScale = rootBounds.width/rootWidth || 1;
+      const visualTop = node => (node.getBoundingClientRect().top-rootBounds.top)/rootScale;
+      const visualBottom = node => (node.getBoundingClientRect().bottom-rootBounds.top)/rootScale;
       const accreditationFrames = [...root.querySelectorAll(':scope > .frame')].filter(node => ['Frame 54','Frame 55'].includes(node.dataset.name));
       if (newsHeading && accreditationFrames.length) {
         const oldNewsTop = top(newsHeading);
-        const accreditationBottom = Math.max(...accreditationFrames.map(node => top(node)+cssHeight(node)));
-        const delta = accreditationBottom+35-oldNewsTop;
+        const accreditationBottom = Math.max(...accreditationFrames.map(visualBottom));
+        const nextTop = visualTop(newsHeading);
+        const delta = accreditationBottom+(mobile ? 50 : 65)-nextTop;
         if (Math.abs(delta) > .01) {
           [...root.querySelectorAll(':scope > .node')].forEach(node => {
             if (top(node) >= oldNewsTop-1) setTop(node,top(node)+delta);
@@ -1766,7 +2209,7 @@
         if (rows.length && button && footer) {
           const oldButtonTop = top(button);
           const buttonFrame = [...root.querySelectorAll(':scope > .frame[data-name="button"]')].find(node => Math.abs(top(node)-oldButtonTop) < 3);
-          const buttonTop = top(rows.at(-1))+cssHeight(rows.at(-1))+24;
+          const buttonTop = mobile ? visualBottom(rows.at(-1))+24 : top(rows.at(-1))+cssHeight(rows.at(-1))+24;
           setTop(button,buttonTop);
           setLeft(button,(rootWidth-cssWidth(button))/2);
           button.style.setProperty('right','auto','important');
@@ -1775,7 +2218,8 @@
             setLeft(buttonFrame,(rootWidth-cssWidth(buttonFrame))/2);
           }
           const oldFooterTop = top(footer);
-          const delta = buttonTop+cssHeight(button)+35-oldFooterTop;
+          const nextFooterTop = mobile ? visualTop(footer) : oldFooterTop;
+          const delta = buttonTop+cssHeight(button)+(mobile ? 50 : 65)-nextFooterTop;
           if (Math.abs(delta) > .01) {
             [...root.querySelectorAll(':scope > .node')].forEach(node => {
               if (top(node) >= oldFooterTop-2) setTop(node,top(node)+delta);
@@ -1792,6 +2236,51 @@
           if (cssLeft(node) >= rootWidth || cssLeft(node)+cssWidth(node) <= 0) node.style.setProperty('display','none','important');
         });
       }
+
+      /* Единый ритм всех мобильных секций после их адаптивной перестройки. */
+      const allNodes = [...root.querySelectorAll(':scope > .node')];
+      const sectionGap = mobile ? 50 : 65;
+      const historyHeading = homeSectionHeading(root,'Наша история');
+      const serviceHeading = homeSectionHeading(root,'Реставрационные услуги');
+      const projectHeading = homeSectionHeading(root,'Проекты');
+      const vacancyHeading = homeSectionHeading(root,'Вакансии');
+      const accreditationHeading = homeSectionHeading(root,'Аккредитации');
+      const drum = root.querySelector(':scope > .service-drum');
+      const projectButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'больше проектов');
+      const vacancyButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'все вакансии');
+      const newsButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'все новости');
+      const form = root.querySelector(':scope > .contact-form');
+      const moveFrom = (anchor,targetTop) => {
+        if (!anchor || !Number.isFinite(targetTop)) return;
+        const oldAnchorTop = top(anchor);
+        const delta = targetTop-visualTop(anchor);
+        if (Math.abs(delta) <= .01) return;
+        allNodes.forEach(node => {
+          if (top(node) >= oldAnchorTop-1) setTop(node,top(node)+delta);
+        });
+        root.style.height = `${(Number.parseFloat(root.style.height) || 0)+delta}px`;
+      };
+      if (historyHeading && serviceHeading) {
+        const historyContent = allNodes.filter(node => {
+          const style = getComputedStyle(node);
+          if (style.display === 'none' || style.visibility === 'hidden' || cssHeight(node) <= 0 || node.classList.contains('service-legacy')) return false;
+          if (node.matches('.frame,.group,.vector') && !node.matches('.photo-effect,.project-card,.gallery-stage,.service-drum')) return false;
+          return visualTop(node) >= visualTop(historyHeading)-1 && visualTop(node) < visualTop(serviceHeading)-1;
+        });
+        const historyBottom = Math.max(visualBottom(historyHeading),...historyContent.map(visualBottom));
+        moveFrom(serviceHeading,historyBottom+sectionGap);
+      }
+      if (projectHeading && drum) moveFrom(projectHeading,visualBottom(drum)+sectionGap);
+      if (vacancyHeading && projectButton) moveFrom(vacancyHeading,visualBottom(projectButton)+sectionGap);
+      if (form && vacancyButton) moveFrom(form,visualBottom(vacancyButton)+sectionGap);
+      if (accreditationHeading && form) moveFrom(accreditationHeading,visualBottom(form)+sectionGap);
+      const finalAccreditationFrames = allNodes.filter(node => ['Frame 54','Frame 55'].includes(node.dataset.name));
+      if (newsHeading && finalAccreditationFrames.length) {
+        moveFrom(newsHeading,Math.max(...finalAccreditationFrames.map(visualBottom))+sectionGap);
+      }
+      const footer = newsHeading ? allNodes.filter(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(getComputedStyle(node).backgroundColor) && top(node) > top(newsHeading)).sort((a,b) => top(a)-top(b))[0] : null;
+      if (footer && newsButton) moveFrom(footer,visualBottom(newsButton)+sectionGap);
+      root.dataset.mobileSectionGap = String(sectionGap);
     });
     fitMobile();
   };
@@ -1859,14 +2348,14 @@
           });
         } else {
           const labelWidth = tablet ? 76 : 88;
-          const columnGap = 16;
+          const columnGap = root.classList.contains('v1024') ? 10 : 16;
           const rowGap = tablet ? 12 : 10;
           const photos = [...root.querySelectorAll(':scope > .photo-effect')].filter(photo => {
             const rect = photo.getBoundingClientRect();
             return rect.top >= cardRect.top-1 && rect.bottom <= cardRect.bottom+1 && rect.left >= cardRect.left-1 && rect.right <= cardRect.right+1;
           });
           const photoRight = Math.max(0,...photos.map(photo => cssNumber(photo,'left')+cssNumber(photo,'width')));
-          let valueLeft = tablet ? cssNumber(card,'left')+474.6*(cssNumber(card,'width')/732) : Math.max(...rows.map(row => cssNumber(row.value,'left')));
+          let valueLeft = tablet ? cssNumber(card,'left')+466*(cssNumber(card,'width')/732) : Math.max(...rows.map(row => cssNumber(row.value,'left')));
           valueLeft = Math.max(valueLeft,photoRight+16+labelWidth+columnGap);
           const valueRight = Math.max(...rows.map(row => cssNumber(row.value,'left')+cssNumber(row.value,'width')));
           rows.forEach(row => {
@@ -1881,6 +2370,15 @@
             set(row.value,'top',rowTop);
             rowTop += Math.max(cssNumber(row.label,'height'),cssNumber(row.value,'height'))+rowGap;
           });
+          if (root.classList.contains('v1024')) {
+            const title = texts.find(node => getComputedStyle(node).fontFamily.includes('Merriweather'));
+            if (title) {
+              const titleRight = cssNumber(title,'left')+cssNumber(title,'width');
+              const titleLeft = cssNumber(rows[0].label,'left');
+              set(title,'left',titleLeft);
+              set(title,'width',Math.max(80,titleRight-titleLeft));
+            }
+          }
         }
 
         const year = texts.find(node => /^\[\d{4}\]$/.test(normalize(node.textContent)));
@@ -1896,6 +2394,26 @@
           }
         }
       });
+      if (tablet) {
+        const cards = [...root.querySelectorAll(':scope > .project-card')].sort((a,b) => cssNumber(a,'top')-cssNumber(b,'top'));
+        cards.forEach(card => {
+          let divider = null;
+          for (let node = card.nextElementSibling; node && !node.classList.contains('project-card'); node = node.nextElementSibling) {
+            if (node.classList.contains('rectangle') && cssNumber(node,'height') <= 2) {
+              divider = node;
+              break;
+            }
+          }
+          if (!divider) return;
+          set(divider,'left',cssNumber(card,'left'));
+          set(divider,'width',cssNumber(card,'width'));
+          set(divider,'top',cssNumber(card,'top')+cssNumber(card,'height'));
+          divider.style.setProperty('right','auto','important');
+          divider.style.setProperty('height','1px','important');
+          divider.style.setProperty('background-color','#dedede','important');
+          divider.style.setProperty('transform','none','important');
+        });
+      }
     });
   };
   const scheduleProjectCardContentAlignment = () => requestAnimationFrame(() => requestAnimationFrame(initProjectCardContentAlignment));
@@ -1903,9 +2421,43 @@
   else scheduleProjectCardContentAlignment();
   addEventListener('resize',scheduleProjectCardContentAlignment,{passive:true});
 
+  /* Последний проход — после остальных раскладок и загрузки шрифтов. */
+  initUnifiedHeader();
+  const scheduleUnifiedHeader = () => requestAnimationFrame(() => requestAnimationFrame(initUnifiedHeader));
+  if (document.fonts?.ready) document.fonts.ready.then(scheduleUnifiedHeader);
+  else scheduleUnifiedHeader();
+  addEventListener('resize',scheduleUnifiedHeader,{passive:true});
+
+  const initMobileButtonAlignment = () => {
+    document.querySelectorAll('.page-index .adaptive:is(.v768,.v390)').forEach(root => {
+      const rootWidth = Number.parseFloat(root.dataset.width) || 0;
+      const nodes = [...root.querySelectorAll(':scope > .node')];
+      root.querySelectorAll(':scope > .button-text').forEach(button => {
+        const width = Number.parseFloat(getComputedStyle(button).width) || 0;
+        if (!rootWidth || !width) return;
+        const top = Number.parseFloat(button.style.top) || 0;
+        const left = (rootWidth-width)/2;
+        button.style.setProperty('left',`${left}px`,'important');
+        button.style.setProperty('right','auto','important');
+        button.style.setProperty('text-align','center','important');
+        const frame = nodes.find(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs((Number.parseFloat(node.style.top) || 0)-top) < 3);
+        if (frame) {
+          const frameWidth = Number.parseFloat(getComputedStyle(frame).width) || width;
+          frame.style.setProperty('left',`${(rootWidth-frameWidth)/2}px`,'important');
+          frame.style.setProperty('right','auto','important');
+        }
+      });
+    });
+  };
+  initMobileButtonAlignment();
+  const scheduleMobileButtonAlignment = () => requestAnimationFrame(() => requestAnimationFrame(initMobileButtonAlignment));
+  if (document.fonts?.ready) document.fonts.ready.then(scheduleMobileButtonAlignment);
+  else scheduleMobileButtonAlignment();
+  addEventListener('resize',scheduleMobileButtonAlignment,{passive:true});
+
   /* Scramble для текстовых ссылок и кнопок без рамки, только в активном viewport. */
   const initScrambleViewport = () => {
-    const hoverMedia = matchMedia('(hover:hover) and (pointer:fine) and (min-width:900px)');
+    const hoverMedia = matchMedia('(hover:hover) and (pointer:fine) and (min-width:1200px)');
     const motionMedia = matchMedia('(prefers-reduced-motion:reduce)');
     const alphabet = [...'АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдеёжзийклмнопрстуфхцчшщъыьэюяABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'];
     const states = new WeakMap();
@@ -1942,9 +2494,10 @@
       const total = segments.reduce((sum,segment) => sum+[...segment.original].filter(char => /[\p{L}\p{N}]/u.test(char)).length,0);
       if (!total) return;
       const state = {segments,frame:0,minWidth:node.style.minWidth,width:node.style.getPropertyValue('width'),widthPriority:node.style.getPropertyPriority('width')};
+      const layoutWidth = Number.parseFloat(getComputedStyle(node).width) || bounds.width;
       states.set(node,state);
-      node.style.minWidth = `${bounds.width}px`;
-      node.style.setProperty('width',`${bounds.width}px`,'important');
+      node.style.minWidth = `${layoutWidth}px`;
+      node.style.setProperty('width',`${layoutWidth}px`,'important');
       node.classList.add('is-scrambling');
       const started = performance.now();
       const duration = Math.min(720,360+total*12);

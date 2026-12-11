@@ -63,8 +63,6 @@
   .vacancy-header{display:flex;justify-content:space-between;min-height:64px;margin:0 20px}
   .vacancy-logo{font-size:12px}
   .vacancy-nav,.vacancy-discuss{display:none}
-  .page-vacancies .menu-toggle{position:relative;top:auto;right:auto;display:grid;grid-template-columns:repeat(2,5px);grid-template-rows:repeat(2,5px);gap:3px;width:24px;height:24px;padding:4px;border:0;background:transparent}
-  .page-vacancies .menu-toggle span{display:block;width:5px;height:5px;background:#181818;border-radius:0}
   .vacancy-main{margin:0 20px}
   .vacancy-title{margin:30px 0 26px;font-size:34px}
   .vacancy-card{grid-template-columns:minmax(0,1fr) minmax(0,352px);column-gap:48px;min-height:380px;padding:28px 0 34px}

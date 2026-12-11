@@ -1,0 +1,402 @@
+/* Общий полноширинный каркас только для десктопов. */
+.shared-site-header,.shared-site-footer{display:none}
+.shared-site-footer .shared-footer-contacts h2{font-family:Geist,Arial,sans-serif;font-weight:400}
+@media(min-width:900px){
+  .shared-legacy-header,.shared-legacy-footer{visibility:hidden!important}
+  .page-vacancies .vacancy-footer.shared-legacy-footer,
+  .page-news-index .news-adaptive-footer.shared-legacy-footer{display:none!important}
+
+  .shared-site-header{
+    position:absolute;top:0;left:0;z-index:45;display:grid;
+    grid-template-columns:minmax(154px,1fr) 570px minmax(209px,1fr);
+    align-items:start;width:100%;height:70px;margin:0;padding:10px 48px 0;
+    border:0;background:#fff;color:#000;font-family:Geist,Arial,sans-serif;
+    font-size:20px;font-weight:400;line-height:24px;letter-spacing:-.6px;
+    text-transform:uppercase;
+  }
+  .shared-site-header::after{
+    content:"";position:absolute;right:48px;bottom:0;left:48px;height:1px;
+    background:#dedede;pointer-events:none;
+  }
+  .page-index .shared-site-header{background:transparent}
+  .shared-site-logo{
+    justify-self:start;width:154px;height:29px;margin:0;color:#000;
+    font-family:Geist,Arial,sans-serif;font-size:24px;font-weight:500;
+    letter-spacing:0;line-height:28.8px;text-align:left;text-decoration:none;
+    white-space:nowrap;
+  }
+  .shared-site-nav{
+    display:flex;align-items:flex-start;justify-content:space-between;gap:20px;
+    width:100%;height:24px;margin:2.5px 0 0;padding:0;
+  }
+  .shared-site-nav a{
+    position:static;display:block;flex:0 0 auto;height:24px;margin:0;padding:0;
+    border:0;background:transparent;color:#000;font-family:Geist,Arial,sans-serif;
+    font-size:20px;font-weight:400;letter-spacing:-.6px;line-height:24px;
+    text-align:left;text-decoration:none;white-space:nowrap;
+  }
+  .shared-site-nav a[aria-current="page"]{font-weight:800}
+  .shared-site-discuss.button-text{
+    justify-self:end;width:209px!important;min-width:0;height:24px;min-height:24px;
+    margin:2px 0 0;padding:0;border:0;background:transparent;color:#000;
+    font-family:Geist,Arial,sans-serif;font-size:20px!important;font-weight:600!important;
+    letter-spacing:-.6px;line-height:24px!important;text-align:left;
+    text-transform:uppercase;white-space:nowrap;cursor:pointer;
+  }
+  .shared-site-discuss.button-text::after{content:"→";margin-left:.45em;font-family:'Geist Mono';font-weight:300}
+  .page-index .shared-site-nav a{color:#fff}
+  .page-index .shared-site-logo,.page-index .shared-site-discuss.button-text{color:#fff;mix-blend-mode:difference}
+  .shared-site-header a:focus-visible,.shared-site-header button:focus-visible{
+    outline:2px solid currentColor;outline-offset:5px;
+  }
+
+  .shared-site-footer{
+    --shared-footer-height:max(598px,calc(400px + 14.142857vw));
+    position:relative;left:0;z-index:35;display:block;width:100%;
+    height:var(--shared-footer-height);margin:0;overflow:hidden;
+    background:#181818;color:#fff;font-family:Geist,Arial,sans-serif;font-weight:400;
+  }
+  .shared-site-footer--overlay{position:absolute;top:0}
+  .shared-footer-inner{width:100%;height:100%;padding:29px 48px 16px}
+  .shared-footer-main{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:34px;align-items:start;width:100%;height:225px;
+  }
+  .shared-site-footer .footer-mini-form{
+    position:static;display:flex;justify-content:space-between;width:min(100%,322px);height:206px;min-height:0;margin:0;
+    padding:18px 20px;background:#fff;color:#181818;font-family:'Geist Mono';
+    font-weight:300;z-index:auto;
+  }
+  .shared-site-footer .footer-mini-field{flex:0 0 32px;height:32px}
+  .shared-site-footer .footer-mini-consent,.shared-site-footer .footer-mini-submit{margin-top:0}
+  .shared-footer-links{
+    display:grid;grid-template-columns:minmax(107px,1fr) minmax(200px,242px);
+    gap:34px;align-items:start;min-width:0;width:100%;
+  }
+  .shared-footer-nav{
+    display:flex;flex-direction:column;align-items:flex-end;gap:8px;
+    width:100%;margin:0;padding:0;font-size:12px;line-height:16px;
+    text-transform:uppercase;
+  }
+  .shared-footer-nav a{color:#fff;font-weight:500;line-height:16px;text-align:right;text-decoration:none}
+  .shared-footer-contacts{min-width:0;margin:0;color:#fff;font-size:12px;font-weight:400;line-height:16px}
+  .shared-footer-contacts h2{margin:0 0 11px;font-family:Geist,Arial,sans-serif;font-size:12px;font-weight:500;line-height:16px;text-transform:uppercase;text-wrap:balance}
+  .shared-footer-contacts h2 a{color:#fff;text-decoration:none}
+  .shared-footer-contact{display:block;margin:0 0 12px}
+  .shared-footer-contact:last-child{margin-bottom:0}
+  .shared-footer-contact>span{display:block;margin:0 0 3px;color:rgba(255,255,255,.45);font-family:'Geist Mono';font-size:10px;font-weight:300;line-height:12px;text-transform:uppercase}
+  .shared-footer-contact>a,.shared-footer-contact>p{display:block;margin:0;color:#fff;font-size:12px;font-weight:400;line-height:16px;text-decoration:none;text-wrap:pretty}
+  .shared-footer-map{display:flex;align-items:flex-start;justify-content:center;width:100%;height:225px;margin:0}
+  .shared-footer-map img{display:block;width:100%;height:225px;object-fit:contain;opacity:.95}
+  .shared-footer-legal{
+    display:flex;align-items:center;justify-content:space-between;gap:20px;
+    height:39px;margin-top:28px;padding:24px 0 0;border-top:1px solid rgba(255,255,255,.28);
+    color:#fff;font-family:Merriweather,serif;font-size:12px;font-weight:400;line-height:14px;
+  }
+  .shared-footer-legal span{white-space:nowrap}
+  .shared-site-footer .shared-footer-wordmark{
+    display:block;width:100%;margin:23px 0 0;color:#fff;font-family:Geist,Arial,sans-serif;
+    font-size:max(220px,15.7142857vw);font-weight:500;line-height:.9;
+    letter-spacing:-.075em;text-align:left;text-decoration:none;text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .shared-footer-bottom{
+    display:flex;align-items:center;justify-content:space-between;gap:24px;
+    height:18px;margin-top:22px;color:#fff;font-size:10px;font-weight:500;
+    line-height:18px;text-transform:uppercase;
+  }
+  .shared-site-footer a:focus-visible,.shared-site-footer button:focus-visible,
+  .shared-site-footer input:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+}
+@media(min-width:900px) and (max-width:1199px){
+  .shared-site-header{
+    grid-template-columns:minmax(154px,1fr) 435px minmax(209px,1fr);
+    padding:20px 40px 0;
+  }
+  .shared-site-header::after{right:40px;left:40px}
+  .shared-site-footer{--shared-footer-height:720px}
+  .shared-footer-inner{padding:32px 40px 16px}
+  .shared-footer-main{
+    grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:190px 190px;
+    grid-template-areas:"form links" "map map";gap:24px 40px;height:404px;
+  }
+  .shared-footer-links{display:grid;grid-area:links;grid-template-columns:80px minmax(0,1fr);gap:20px;align-items:start}
+  .shared-site-footer .footer-mini-form{grid-area:form;justify-self:end;width:345px;height:190px;padding:14px 16px}
+  .shared-site-footer .footer-mini-field{flex-basis:28px;height:28px;font-size:11px;line-height:14px}
+  .shared-site-footer .footer-mini-consent{font-size:8px;line-height:11px}
+  .shared-site-footer .footer-mini-submit{height:28px;flex-basis:28px;font-size:9px}
+  .shared-footer-nav{grid-area:auto;align-items:flex-start;gap:2px;font-size:12px;line-height:16px}
+  .shared-footer-nav a{font-size:12px;line-height:16px;text-align:left}
+  .shared-footer-contacts{grid-area:auto;font-size:12px;line-height:16px}
+  .shared-footer-contacts h2{margin-bottom:8px;font-size:12px;line-height:16px}
+  .shared-footer-contact{margin-bottom:8px}
+  .shared-footer-contact>span{margin-bottom:2px;font-size:8px;line-height:10px}
+  .shared-footer-contact>a,.shared-footer-contact>p{font-size:12px;line-height:16px}
+  .shared-footer-map{grid-area:map;width:460px;height:190px;justify-self:center;transform:translateX(-44px)}
+  .shared-footer-map img{height:190px}
+  .shared-footer-legal{height:28px;margin-top:46px;padding-top:10px;font-size:10px;line-height:14px}
+  .shared-site-footer .shared-footer-wordmark{margin-top:7px;font-size:154px;line-height:.9}
+  .shared-footer-bottom{margin-top:10px;font-size:8px;line-height:14px}
+}
+@media(max-width:899px){
+  .shared-site-header,.shared-site-footer{display:none!important}
+}
+
+/* На текстовой странице офисов общий футер работает и на мобильных. */
+@media(max-width:899px){
+  .page-offices .shared-site-footer{display:block!important;width:100%;height:auto;min-height:0;margin:0;overflow:hidden;background:#181818;color:#fff}
+  .page-offices .shared-footer-inner{display:flex;flex-direction:column;width:100%;height:auto;padding:24px 20px 18px}
+  .page-offices .shared-footer-wordmark{order:0;display:block;width:100%;margin:0;color:#fff;font-family:Geist,Arial,sans-serif;font-size:clamp(48px,12.6vw,96px);font-weight:500;line-height:.9;letter-spacing:-.075em;text-align:left;text-decoration:none;text-transform:uppercase;white-space:nowrap}
+  .page-offices .shared-footer-main{order:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"form nav" "contacts map";gap:28px 24px;width:100%;height:auto;margin-top:28px}
+  .page-offices .shared-footer-links{display:contents}
+  .page-offices .shared-site-footer .footer-mini-form{grid-area:form;width:100%;height:206px;margin:0}
+  .page-offices .shared-footer-nav{grid-area:nav;display:flex;flex-direction:column;align-items:flex-end;gap:8px;margin:0;font-size:12px;line-height:16px;text-transform:uppercase}
+  .page-offices .shared-footer-nav a{color:#fff;line-height:16px;text-decoration:none}
+  .page-offices .shared-footer-contacts{grid-area:contacts;min-width:0;margin:0;color:#fff;font-size:12px;line-height:16px}
+  .page-offices .shared-footer-contacts h2{margin:0 0 11px;font-size:12px;font-weight:500;line-height:16px;text-transform:uppercase}
+  .page-offices .shared-footer-contacts h2 a{color:#fff;text-decoration:none}
+  .page-offices .shared-footer-contact{margin-bottom:12px}
+  .page-offices .shared-footer-contact>span{display:block;margin-bottom:3px;color:rgba(255,255,255,.45);font-family:'Geist Mono';font-size:10px;font-weight:300;line-height:12px;text-transform:uppercase}
+  .page-offices .shared-footer-contact>a,.page-offices .shared-footer-contact>p{display:block;margin:0;color:#fff;font-size:12px;line-height:16px;text-decoration:none;overflow-wrap:anywhere}
+  .page-offices .shared-footer-map{grid-area:map;display:flex;width:100%;height:206px;margin:0}
+  .page-offices .shared-footer-map img{width:100%;height:206px;object-fit:contain}
+  .page-offices .shared-footer-legal{order:2;display:flex;flex-wrap:wrap;gap:6px 20px;height:auto;margin:28px 0 0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.28);color:#fff;font-family:Merriweather,serif;font-size:10px;line-height:14px}
+  .page-offices .shared-footer-bottom{order:3;display:flex;flex-wrap:wrap;gap:8px 20px;height:auto;margin:22px 0 0;color:#fff;font-size:8px;line-height:14px;text-transform:uppercase}
+}
+@media(max-width:599px){
+  .page-offices .shared-footer-main{grid-template-areas:"form form" "contacts nav";gap:26px 20px}
+  .page-offices .shared-footer-map{display:none}
+  .page-offices .shared-footer-bottom{flex-direction:column;align-items:flex-start}
+}
+
+/* Единые главные заголовки текстовых разделов. */
+.page-vacancies .vacancy-title,
+.page-news-index #news-page-title,
+.page-offices #offices-title,
+.page-team .team-page-title{
+  margin:0;color:#181818;font-family:Merriweather,serif;font-size:32px;
+  font-weight:400;line-height:40px;letter-spacing:-.03em;text-transform:none;
+  text-wrap:balance;
+}
+.page-team .team-page-title{position:absolute;top:112px;left:48px;z-index:10}
+.page-team .adaptive::before{content:"";position:absolute;z-index:2;background:#fff;pointer-events:none}
+.page-team .v1400::before{left:48px;top:96px;width:420px;height:100px}
+.page-team .v1024::before{left:48px;top:96px;width:420px;height:60px}
+.page-team .v768::before{left:18px;top:82px;width:360px;height:54px}
+.page-team .v390::before{left:18px;top:76px;width:300px;height:46px}
+@media(min-width:1200px){
+  .page-vacancies .vacancy-title,
+  .page-news-index #news-page-title,
+  .page-offices #offices-title,
+  .page-team .team-page-title{font-size:60px;line-height:72px}
+}
+@media(min-width:900px){
+  .page-vacancies .vacancy-main{margin:0 48px}
+  .page-vacancies .vacancy-title{margin:42px 0}
+  .page-news-index .news-page-main{max-width:none;padding:42px 48px 120px}
+  .page-news-index .news-page-intro{align-items:start;margin-bottom:80px;padding:0 0 26px;border-top:0}
+  .page-offices #offices-title{margin:0 0 42px}
+}
+@media(min-width:900px) and (max-width:1199px){
+  .page-vacancies .vacancy-main{margin:0 40px}
+  .page-news-index .news-page-main{padding:42px 40px 90px}
+  .page-news-index .news-page-intro{margin-bottom:64px}
+  .page-offices .offices-contacts{padding-right:40px;padding-left:40px}
+  .page-team .team-page-title{left:40px}
+}
+@media(min-width:600px) and (max-width:899px){
+  .page-vacancies .vacancy-main{margin:0 32px}
+  .page-vacancies .vacancy-title{margin:28px 0 30px;font-size:28px;line-height:36px}
+  .page-news-index .news-page-main{padding:28px 32px 72px}
+  .page-news-index .news-page-intro{margin-bottom:56px;padding:0 0 22px;border-top:0}
+  .page-news-index #news-page-title,
+  .page-offices #offices-title{font-size:28px;line-height:36px}
+  .page-offices #offices-title{margin:0 0 30px}
+  .page-team .team-page-title{top:92px;left:32px;font-size:28px;line-height:36px}
+}
+@media(max-width:599px){
+  .page-vacancies .vacancy-main{margin:0 20px}
+  .page-vacancies .vacancy-title{margin:20px 0 24px;font-size:24px;line-height:32px}
+  .page-news-index .news-page-main{padding:20px 20px 56px}
+  .page-news-index .news-page-intro{margin-bottom:44px;padding:0 0 20px;border-top:0}
+  .page-news-index #news-page-title,
+  .page-offices #offices-title{font-size:24px;line-height:32px}
+  .page-offices #offices-title{margin:0 0 24px}
+  .page-team .team-page-title{top:84px;left:20px;font-size:24px;line-height:32px}
+}
+
+/* Текстовые описания команды поверх эталонного рендера. */
+.page-team .team-member{position:absolute;z-index:3;margin:0;padding:10px 0 0;overflow:hidden;background:#fff;color:#181818}
+.page-team .team-member h2{margin:0;font-family:Merriweather,serif;font-size:22px;font-weight:400;line-height:28px;letter-spacing:0;text-transform:none;text-wrap:balance}
+.page-team .team-member p{margin:6px 0 0;font-family:'Geist Mono',monospace;font-size:20px;font-weight:300;line-height:30px;letter-spacing:0;text-transform:none;white-space:normal;text-wrap:wrap}
+.page-team .v768 .team-member p{max-width:310px}
+@media(max-width:599px){
+  .page-team .team-member h2{font-size:20px;letter-spacing:-.05em}
+  .page-team .team-member p{font-size:16px;letter-spacing:0}
+}
+
+/* На узких экранах команда и вакансии используют тот же рабочий каркас, что и остальные страницы. */
+@media(max-width:599px){
+  :is(.page-team,.page-vacancies) .shared-site-header{
+    position:absolute;top:0;left:0;z-index:45;display:block!important;width:100%;height:60px;
+    margin:0;padding:0;border-bottom:1px solid #dedede;background:#fff;color:#181818;
+  }
+  :is(.page-team,.page-vacancies) .shared-site-logo{
+    position:absolute;top:20px;left:20px;display:block;width:154px;height:29px;margin:0;
+    color:#181818;font-family:Geist,Arial,sans-serif;font-size:24px;font-weight:500;
+    letter-spacing:0;line-height:28.8px;text-align:left;text-decoration:none;text-transform:uppercase;white-space:nowrap;
+  }
+  :is(.page-team,.page-vacancies) :is(.shared-site-nav,.shared-site-discuss){display:none!important}
+  .page-vacancies .vacancy-header{display:contents}
+  .page-vacancies .vacancy-logo{display:none}
+  .page-vacancies .vacancy-main{padding-top:64px}
+  .page-vacancies .vacancy-footer.shared-legacy-footer{display:none!important}
+
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer{
+    left:0;z-index:35;display:block!important;width:100%;height:641px;min-height:0;margin:0;
+    overflow:hidden;background:#181818;color:#fff;font-family:Geist,Arial,sans-serif;font-weight:400;
+  }
+  .page-team .shared-site-footer{position:absolute}
+  :is(.page-vacancies,.page-offices) .shared-site-footer{position:relative}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-inner{position:relative;display:block;width:100%;height:641px;padding:0}
+  :is(.page-team,.page-vacancies,.page-offices) :is(.shared-footer-main,.shared-footer-links){display:contents}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-wordmark{
+    position:absolute;top:17px;left:16px;display:block;width:calc(100% - 32px);height:auto;margin:0;
+    color:#fff;font-family:Geist,Arial,sans-serif;font-size:clamp(42px,15.3846vw,60px);
+    font-weight:600;line-height:.9;letter-spacing:-.06em;text-align:left;text-decoration:none;
+    text-transform:uppercase;white-space:nowrap;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer .footer-mini-form{
+    position:absolute;top:86px;left:20px;display:flex;justify-content:center;width:calc(100% - 40px);
+    height:201px;min-height:0;margin:0;padding:20px;background:#fff;color:#181818;
+    font-family:'Geist Mono';font-weight:300;z-index:5;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer .footer-mini-consent{font-size:11px;line-height:14px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer .footer-mini-submit{
+    font-family:Geist,Arial,sans-serif;font-size:10px;font-weight:300;letter-spacing:.03em;line-height:10px;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-nav{
+    position:absolute;top:320px;left:calc(100% - 116px);display:flex;flex-direction:column;
+    align-items:flex-end;gap:14px;width:96px;margin:0;padding:0;font-size:14px;line-height:18px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-nav a{
+    display:block;width:96px;height:18px;color:#fff;font-size:14px;font-weight:500;
+    letter-spacing:-.03em;line-height:18px;text-align:right;text-decoration:none;white-space:nowrap;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contacts{
+    position:absolute;top:320px;left:20px;width:min(240px,calc(100% - 150px));height:169px;margin:0;color:#fff;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contacts h2{
+    margin:0;color:#fff;font-family:Geist,Arial,sans-serif;font-size:14px;font-weight:500;
+    letter-spacing:-.03em;line-height:18px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contacts h2 a{color:#fff;text-decoration:none}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact{position:absolute;left:0;width:100%;margin:0}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact:nth-child(2){top:23px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact:nth-child(3){top:75px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact:nth-child(4){top:140px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact>span{
+    display:block;height:11px;margin:0 0 0;color:rgba(255,255,255,.5);font-family:'Geist Mono';
+    font-size:9px;font-weight:300;letter-spacing:-.03em;line-height:11px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) :is(.shared-footer-contact>a,.shared-footer-contact>p){
+    display:block;margin:0;color:#fff;font-family:'Geist Mono';font-size:14px;font-weight:300;
+    letter-spacing:-.03em;line-height:18px;text-decoration:none;overflow-wrap:anywhere;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-map{display:none}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-legal{
+    position:absolute;top:505px;left:20px;display:flex;flex-direction:column;align-items:flex-start;gap:10px;
+    width:calc(100% - 40px);height:auto;margin:0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.28);
+    color:#fff;font-family:Merriweather,serif;font-size:8px;font-weight:600;letter-spacing:-.03em;line-height:12px;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-legal span{height:12px;white-space:nowrap}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-bottom{
+    position:absolute;top:596px;left:20px;display:flex;flex-direction:column;align-items:center;gap:10px;
+    width:calc(100% - 40px);height:34px;margin:0;color:#fff;font-family:Geist,Arial,sans-serif;
+    font-size:8px;font-weight:500;letter-spacing:-.03em;line-height:12px;text-align:center;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-bottom span{height:12px;white-space:nowrap}
+}
+
+/* Планшетный каркас повторяет эталон 768 px и пропорционально масштабируется. */
+@media(min-width:600px) and (max-width:899px){
+  :is(.page-team,.page-vacancies) .shared-site-header{
+    position:absolute;top:0;left:0;z-index:45;display:block!important;width:100%;height:60px;
+    margin:0;padding:0;border-bottom:1px solid #dedede;background:#fff;color:#181818;
+  }
+  :is(.page-team,.page-vacancies) .shared-site-logo{
+    position:absolute;top:22px;left:20px;display:block;width:154px;height:29px;margin:0;
+    color:#181818;font-family:Geist;font-size:24px;font-weight:500;letter-spacing:0;
+    line-height:28.8px;text-align:left;text-decoration:none;text-transform:uppercase;white-space:nowrap;
+  }
+  :is(.page-team,.page-vacancies) :is(.shared-site-nav,.shared-site-discuss){display:none!important}
+  .page-vacancies .vacancy-header{display:contents}
+  .page-vacancies .vacancy-logo{display:none}
+  .page-vacancies .vacancy-main{padding-top:64px}
+  .page-vacancies .vacancy-footer.shared-legacy-footer{display:none!important}
+
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer{
+    left:0;z-index:35;display:block!important;width:100%;height:93.6197917vw;min-height:0;margin:0;
+    overflow:hidden;background:#181818;color:#fff;font-family:Geist;font-weight:400;
+  }
+  .page-team .shared-site-footer{position:absolute}
+  :is(.page-vacancies,.page-offices) .shared-site-footer{position:relative}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-inner{
+    position:relative;display:block;width:768px;height:719px;padding:0;zoom:calc(100vw / 768px);
+  }
+  :is(.page-team,.page-vacancies,.page-offices) :is(.shared-footer-main,.shared-footer-links){display:contents}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer .footer-mini-form{
+    position:absolute;top:27px;left:20px;display:flex;justify-content:center;width:354px;height:201px;
+    min-height:0;margin:0;padding:18px 20px;background:#fff;color:#181818;font-family:'Geist Mono';font-weight:300;z-index:5;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-site-footer .footer-mini-submit{
+    font-family:Geist;font-size:10px;font-weight:300;letter-spacing:.03em;line-height:10px;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-nav{
+    position:absolute;top:27px;left:396px;display:flex;flex-direction:column;align-items:flex-end;
+    gap:16px;width:96px;margin:0;padding:0;font-size:14px;line-height:18px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-nav a{
+    display:block;width:96px;height:18px;color:#fff;font-size:14px;font-weight:500;
+    letter-spacing:-.03em;line-height:18px;text-align:right;text-decoration:none;white-space:nowrap;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contacts{
+    position:absolute;top:27px;left:510px;width:240px;height:189px;margin:0;color:#fff;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contacts h2{
+    margin:0;color:#fff;font-family:Geist;font-size:14px;font-weight:500;
+    letter-spacing:-.03em;line-height:18px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contacts h2 a{color:#fff;text-decoration:none}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact{position:absolute;left:0;width:100%;margin:0}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact:nth-child(2){top:25px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact:nth-child(3){top:80px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact:nth-child(4){top:160px}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-contact>span{
+    display:block;height:11px;margin:0;color:rgba(255,255,255,.5);font-family:'Geist Mono';
+    font-size:9px;font-weight:300;letter-spacing:-.03em;line-height:11px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) :is(.shared-footer-contact>a,.shared-footer-contact>p){
+    display:block;margin:0;color:#fff;font-family:'Geist Mono';font-size:14px;font-weight:300;
+    letter-spacing:-.03em;line-height:18px;text-decoration:none;overflow-wrap:anywhere;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-map{position:absolute;top:250px;left:187.5px;display:flex;width:393px;height:224.6px;margin:0}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-map img{display:block;width:393px;height:224.6px;object-fit:contain;opacity:.95}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-legal{
+    position:absolute;top:502.59px;left:20px;display:flex;align-items:center;justify-content:space-between;gap:20px;
+    width:728px;height:32px;margin:0;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.28);
+    color:#fff;font-family:Merriweather,serif;font-size:10px;font-weight:600;letter-spacing:-.03em;line-height:14px;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-legal span{height:14px;white-space:nowrap}
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-wordmark{
+    position:absolute;top:546px;left:17px;display:block;width:713px;height:108px;margin:0;color:#fff;
+    font-family:Geist;font-size:120px;font-weight:600;line-height:108px;letter-spacing:-7.2px;
+    text-align:left;text-decoration:none;text-transform:uppercase;white-space:nowrap;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-bottom{
+    position:absolute;top:674px;left:20px;display:flex;align-items:center;justify-content:space-between;gap:24px;
+    width:728px;height:18px;margin:0;color:#fff;font-family:Geist;font-size:12px;font-weight:500;
+    letter-spacing:-.06em;line-height:18px;text-transform:uppercase;
+  }
+  :is(.page-team,.page-vacancies,.page-offices) .shared-footer-bottom span{height:18px;white-space:nowrap}
+}

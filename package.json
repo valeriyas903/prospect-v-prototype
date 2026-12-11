@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "build": "node build-static.mjs",
     "dev": "vite --host 0.0.0.0"
   },
   "devDependencies": {
