@@ -1734,13 +1734,26 @@
             setTop('.n609_3383',imageTop);
             const imageBottom = imageTop+height(image);
             setTop(':is(.n609_3398,.n609_3399,.n609_3400)',imageBottom+8);
-            const storyTop = imageBottom+48;
+            const storyTop = imageBottom+32;
             setTop(':is(.n609_3391,.n609_3392,.n609_3393)',storyTop);
             setTop(':is(.n609_3394,.n609_3397)',storyTop+72);
             setTop('.n609_3395',storyTop+144);
             setTop('.n609_3396',storyTop+160);
           }
           root.dataset.headerContentGap = String(headerGap);
+        }
+        if (version === 'v1400') {
+          const image = nodes.find(node => node.classList.contains('n609_2777'));
+          if (image) {
+            const setTop = (selector,value) => nodes.filter(node => node.matches(selector)).forEach(node => node.style.setProperty('top',`${value}px`,'important'));
+            const imageBottom = physicalTop(image)+height(image);
+            setTop(':is(.n609_2791,.n609_2792,.n609_2793)',imageBottom+8);
+            const storyTop = imageBottom+40;
+            setTop(':is(.n609_2784,.n609_2785,.n609_2786)',storyTop);
+            setTop('.n609_2787',storyTop+70);
+            setTop(':is(.n609_2788,.n609_2789)',storyTop+150);
+            setTop('.n609_2790',storyTop+340);
+          }
         }
       }
       sections.slice(0,-1).forEach((section,index) => {
