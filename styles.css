@@ -812,3 +812,18 @@ body :is(button,.button-text) *{font-family:Geist!important;text-transform:upper
 @media(min-width:600px) and (max-width:899px){
   .page-index .service-drum-v768.is-simple .service-drum-number{margin-top:22px}
 }
+
+/* Мобильная шапка повторяет границы чёрного контейнера на любой ширине. */
+@media(max-width:899px){
+  body::before{content:"";position:absolute;z-index:0;top:0;left:0;width:100%;height:60px;background:#fff;pointer-events:none}
+  body.page-index{--home-header-inset:max(0px,calc((100vw - 390px)/2))}
+  body.page-index::before{background:linear-gradient(90deg,#fff 0 var(--home-header-inset),#181818 var(--home-header-inset) calc(100% - var(--home-header-inset)),#fff calc(100% - var(--home-header-inset)) 100%)}
+  .menu-toggle{position:absolute;top:0;right:max(16px,env(safe-area-inset-right));color:#181818}
+  .page-index .menu-toggle{right:calc(var(--home-header-inset) + 16px);color:#fff}
+  .menu-toggle[aria-expanded="true"]{position:fixed;color:#181818}
+}
+@media(min-width:600px) and (max-width:899px){
+  body.page-index{--home-header-inset:max(0px,calc((100vw - 768px)/2))}
+  .menu-toggle{right:max(18px,env(safe-area-inset-right))}
+  .page-index .menu-toggle{right:calc(var(--home-header-inset) + 18px)}
+}

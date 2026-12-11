@@ -569,8 +569,30 @@
       objects.innerHTML = 'объектов<br>культурного наследия';
       heritage.remove();
       const heading = root.querySelector(':is(.n609_2778,.n609_3385)');
-      const tail = heading?.querySelector('span:last-child');
-      if (tail) tail.innerHTML = 'от Валаама до Италии';
+      if (!heading) return;
+      const parts = heading.querySelectorAll('span');
+      if (parts.length >= 5) {
+        parts[2].innerHTML = '30 лет<br>в реставрации:';
+        parts[4].innerHTML = '<br>от Валаама до Италии';
+      }
+      heading.style.setProperty('text-align','center','important');
+      heading.style.setProperty('height',root.classList.contains('v1024') ? '102px' : '108px','important');
+      const numbers = [...root.querySelectorAll(':scope > .text')].find(node => node.dataset.name === 'В цифрах');
+      const caption = root.querySelector(':is(.n609_2779,.n609_3386)');
+      const image = root.querySelector(':is(.n609_2777,.n609_3383)');
+      if (!numbers || !caption || !image) return;
+      const imageLeft = Number.parseFloat(getComputedStyle(image).left) || 0;
+      const imageWidth = Number.parseFloat(getComputedStyle(image).width) || 0;
+      const headingWidth = Number.parseFloat(getComputedStyle(heading).width) || 0;
+      heading.style.setProperty('left',`${imageLeft+(imageWidth-headingWidth)/2}px`,'important');
+      const captionTop = Number.parseFloat(caption.style.top) || 0;
+      const numbersTop = Number.parseFloat(numbers.style.top) || 0;
+      new Set([image,...root.querySelectorAll(':scope > .node')].filter(Boolean)).forEach(node => {
+        const nodeTop = Number.parseFloat(node.style.top) || 0;
+        if ((node === image || nodeTop >= captionTop) && nodeTop < numbersTop) {
+          node.style.setProperty('top',`${nodeTop+20}px`,'important');
+        }
+      });
     });
   };
   initHistoryCaptions();
@@ -712,7 +734,7 @@
       v1400:{rootWidth:1400,start:52,height:340,padding:24,titleX:24,titleW:400,reqX:460,reqW:480,metaX:976,metaW:400,titleSize:30,titleLine:35,monoSize:16,monoLine:20,metaOffset:0},
       v1024:{rootWidth:1024,start:48,height:300,padding:20,titleX:22,titleW:470,reqX:532,reqW:470,metaX:22,metaW:470,titleSize:23,titleLine:27,monoSize:13,monoLine:17,metaOffset:84},
       v768:{rootWidth:768,start:76,height:290,padding:18,titleX:18,titleW:350,reqX:400,reqW:350,metaX:18,metaW:350,titleSize:22,titleLine:26,monoSize:13,monoLine:16.5,metaOffset:84},
-      v390:{rootWidth:390,start:76,height:210,padding:18,titleX:16,titleW:358,reqX:16,reqW:358,metaX:16,metaW:358,titleSize:22,titleLine:26,monoSize:13,monoLine:18,metaOffset:82},
+      v390:{rootWidth:390,start:36,height:210,padding:18,titleX:16,titleW:358,reqX:16,reqW:358,metaX:16,metaW:358,titleSize:22,titleLine:26,monoSize:13,monoLine:18,metaOffset:82},
     };
     const top = node => Number.parseFloat(node.style.top) || 0;
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
@@ -1065,8 +1087,10 @@
           });
           title.style.setProperty('top',`${top(frame)+insetY}px`,'important');
           if (tablet) [title,description].forEach(node => {
-            node.style.setProperty('width','260px','important');
-            node.style.setProperty('max-width','260px','important');
+            node.style.setProperty('width','220px','important');
+            node.style.setProperty('max-width','220px','important');
+            node.style.setProperty('overflow-wrap','normal','important');
+            node.style.setProperty('word-break','normal','important');
           });
         }
         title.dataset.accreditationTitle = 'true';
@@ -1076,11 +1100,13 @@
         title.style.setProperty('line-height',`${titleLine}px`,'important');
         title.style.setProperty('letter-spacing',`${-.03*titleSize}px`,'important');
         title.style.setProperty('height','auto','important');
-        title.style.setProperty('text-wrap',mobile ? 'wrap' : 'balance','important');
+        title.style.setProperty('text-wrap',mobile || tablet ? 'wrap' : 'balance','important');
         if (mobile || tablet) title.style.setProperty('text-transform','none','important');
-        if (mobile && pair.frame === 'Frame 55' && !title.textContent.includes('\u00ad')) {
-          title.innerHTML = title.innerHTML.replace('саморегулируемых','само&shy;регулируемых');
-          title.style.setProperty('hyphens','manual','important');
+        if (mobile) {
+          title.textContent = title.textContent.replace(/\u00ad/g,'');
+          title.style.setProperty('hyphens','none','important');
+          title.style.setProperty('overflow-wrap','normal','important');
+          title.style.setProperty('word-break','normal','important');
         }
         title.querySelectorAll('span').forEach(span => {
           span.style.setProperty('font-family','Merriweather','important');
@@ -1663,7 +1689,7 @@
           const newsDivider = nextDivider(newsButton);
           const galleryContent = root.querySelector(':scope > .gallery-stage') || galleryAnchor;
           const accreditationContent = nodes.find(node => node.dataset.name === 'Frame 54');
-          const historyContent = nodes.find(node => node.classList.contains('n609_3385'));
+          const historyContent = nodes.find(node => node.classList.contains('n609_3386'));
           const headerRows = [
             {heading:historyHeading,content:historyContent,sectionIndex:sections.findIndex(section => section.node === historyHeading)},
             {heading:serviceHeading,content:drum,sectionIndex:serviceIndex},
@@ -1696,6 +1722,24 @@
             });
             if (row.sectionIndex === sections.length-1) root.style.height = `${(Number.parseFloat(root.style.height) || 0)+contentDelta}px`;
           });
+          const historyTitle = nodes.find(node => node.classList.contains('n609_3385'));
+          const historySectionIndex = sections.findIndex(section => section.node === historyHeading);
+          if (historyTitle && historyContent && historySectionIndex >= 0) {
+            const captionTop = physicalTop(historyTitle)+height(historyTitle)+20;
+            const image = nodes.find(node => node.classList.contains('n609_3383'));
+            const setTop = (selector,value) => nodes.filter(node => node.matches(selector)).forEach(node => node.style.setProperty('top',`${value}px`,'important'));
+            setTop(':is(.n609_3386,.n609_3387,.n609_3388)',captionTop);
+            setTop('.n609_3389',captionTop+18);
+            const imageTop = captionTop+height(historyContent)+10;
+            setTop('.n609_3383',imageTop);
+            const imageBottom = imageTop+height(image);
+            setTop(':is(.n609_3398,.n609_3399,.n609_3400)',imageBottom+8);
+            const storyTop = imageBottom+48;
+            setTop(':is(.n609_3391,.n609_3392,.n609_3393)',storyTop);
+            setTop(':is(.n609_3394,.n609_3397)',storyTop+72);
+            setTop('.n609_3395',storyTop+144);
+            setTop('.n609_3396',storyTop+160);
+          }
           root.dataset.headerContentGap = String(headerGap);
         }
       }
@@ -2377,7 +2421,21 @@
               const titleLeft = cssNumber(rows[0].label,'left');
               set(title,'left',titleLeft);
               set(title,'width',Math.max(80,titleRight-titleLeft));
+              title.style.setProperty('font-size','27px','important');
+              title.style.setProperty('line-height',title.textContent.includes('Объединённый банк') ? '27px' : '34px','important');
+              title.style.setProperty('height','auto','important');
             }
+            const cardIndex = [...root.querySelectorAll(':scope > .project-card')].sort((a,b) => cssNumber(a,'top')-cssNumber(b,'top')).indexOf(card);
+            const offsets = [[96.4,148.4,179.4],[111,163,194],[87.5,139.5,170.5]];
+            const rowOffsets = offsets[cardIndex] || offsets[0];
+            rows.forEach((row,index) => {
+              set(row.label,'top',cssNumber(card,'top')+rowOffsets[index]);
+              set(row.value,'top',cssNumber(card,'top')+rowOffsets[index]);
+            });
+            const year = texts.find(node => /^\[\d{4}\]$/.test(normalize(node.textContent)));
+            const code = texts.find(node => /^\[A-\d+\]$/.test(normalize(node.textContent)));
+            if (year) set(year,'top',cssNumber(card,'top')+259);
+            if (code) set(code,'top',cssNumber(card,'top')+259);
           }
         }
 
