@@ -562,12 +562,44 @@
   };
   initNumberCaptions();
   const initHistoryCaptions = () => {
+    document.querySelectorAll('.page-index .v768').forEach(root => {
+      const heading = root.querySelector('.n609_3908');
+      const restoration = root.querySelector('.n609_3911');
+      const objects = root.querySelector('.n609_3912');
+      const heritage = root.querySelector('.n609_3913');
+      const image = root.querySelector('.n609_3907');
+      if (!heading || !restoration || !objects || !heritage || !image) return;
+      heading.querySelectorAll('span').forEach(part => part.style.setProperty('line-height','30px','important'));
+      heading.style.setProperty('height','60px','important');
+      const captionTop = (Number.parseFloat(heading.style.top) || 0)+60+10;
+      const oldCaptionTop = Number.parseFloat(restoration.style.top) || 0;
+      const delta = captionTop-oldCaptionTop;
+      root.querySelectorAll(':scope > .node').forEach(node => {
+        const top = Number.parseFloat(node.style.top) || 0;
+        if (top >= oldCaptionTop) node.style.setProperty('top',`${top+delta}px`,'important');
+      });
+      restoration.innerHTML = 'Комплексная научная<br>реставрация';
+      objects.innerHTML = 'объектов<br>культурного наследия';
+      heritage.remove();
+      [restoration,objects].forEach(caption => {
+        caption.style.setProperty('top',`${captionTop}px`,'important');
+        caption.style.setProperty('height','36px','important');
+      });
+      objects.style.setProperty('left',heritage.style.left,'important');
+      objects.style.setProperty('width',heritage.style.width,'important');
+      image.style.setProperty('top',`${captionTop+36+10}px`,'important');
+    });
     document.querySelectorAll('.page-index :is(.v1400,.v1024)').forEach(root => {
       const objects = root.querySelector('[data-name="объектов"]');
       const heritage = root.querySelector('[data-name="культурного наследия"]');
       if (!objects || !heritage) return;
       objects.innerHTML = 'объектов<br>культурного наследия';
       heritage.remove();
+      const restoration = root.querySelector(':is(.n609_2781,.n609_3388)');
+      if (restoration) restoration.innerHTML = 'Комплексная научная<br>реставрация';
+      root.querySelectorAll(':is(.n609_2781,.n609_2782,.n609_3388,.n609_3389)').forEach(caption => {
+        caption.style.setProperty('height','36px','important');
+      });
       const heading = root.querySelector(':is(.n609_2778,.n609_3385)');
       if (!heading) return;
       const parts = heading.querySelectorAll('span');
@@ -1223,6 +1255,25 @@
     });
   };
   initProjectsPageLink();
+  const initVacanciesPageLink = () => {
+    const open = () => { window.location.href = 'vacancies.html'; };
+    document.querySelectorAll('.page-index .button-text').forEach(button => {
+      if (button.textContent.replace(/\s+/g,' ').trim().toUpperCase() !== 'ВСЕ ВАКАНСИИ') return;
+      button.setAttribute('role','link');
+      button.setAttribute('tabindex','0');
+      button.setAttribute('aria-label','Все вакансии — перейти на страницу вакансий');
+      button.style.cursor = 'pointer';
+      button.style.setProperty('pointer-events','auto','important');
+      button.style.setProperty('z-index','12','important');
+      button.addEventListener('click',open);
+      button.addEventListener('keydown',event => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open();
+      });
+    });
+  };
+  initVacanciesPageLink();
   const contactFormMarkup = (withAngel = false) => `
     <h2 class="contact-form-heading">Обсудить сотрудничество</h2>
     <div class="contact-form-rule" aria-hidden="true"></div>
@@ -1728,9 +1779,8 @@
             const captionTop = physicalTop(historyTitle)+height(historyTitle)+20;
             const image = nodes.find(node => node.classList.contains('n609_3383'));
             const setTop = (selector,value) => nodes.filter(node => node.matches(selector)).forEach(node => node.style.setProperty('top',`${value}px`,'important'));
-            setTop(':is(.n609_3386,.n609_3387,.n609_3388)',captionTop);
-            setTop('.n609_3389',captionTop+18);
-            const imageTop = captionTop+height(historyContent)+10;
+            setTop(':is(.n609_3386,.n609_3387,.n609_3388,.n609_3389)',captionTop);
+            const imageTop = captionTop+height(historyContent)+8;
             setTop('.n609_3383',imageTop);
             const imageBottom = imageTop+height(image);
             setTop(':is(.n609_3398,.n609_3399,.n609_3400)',imageBottom+8);
@@ -1746,6 +1796,12 @@
           const image = nodes.find(node => node.classList.contains('n609_2777'));
           if (image) {
             const setTop = (selector,value) => nodes.filter(node => node.matches(selector)).forEach(node => node.style.setProperty('top',`${value}px`,'important'));
+            const restoration = nodes.find(node => node.classList.contains('n609_2781'));
+            if (restoration) {
+              const captionTop = physicalTop(restoration);
+              setTop(':is(.n609_2781,.n609_2782)',captionTop);
+              setTop('.n609_2777',captionTop+36+8);
+            }
             const imageBottom = physicalTop(image)+height(image);
             setTop(':is(.n609_2791,.n609_2792,.n609_2793)',imageBottom+8);
             const storyTop = imageBottom+40;
@@ -2438,9 +2494,7 @@
               title.style.setProperty('line-height',title.textContent.includes('Объединённый банк') ? '27px' : '34px','important');
               title.style.setProperty('height','auto','important');
             }
-            const cardIndex = [...root.querySelectorAll(':scope > .project-card')].sort((a,b) => cssNumber(a,'top')-cssNumber(b,'top')).indexOf(card);
-            const offsets = [[96.4,148.4,179.4],[111,163,194],[87.5,139.5,170.5]];
-            const rowOffsets = offsets[cardIndex] || offsets[0];
+            const rowOffsets = [88,140,171];
             rows.forEach((row,index) => {
               set(row.label,'top',cssNumber(card,'top')+rowOffsets[index]);
               set(row.value,'top',cssNumber(card,'top')+rowOffsets[index]);
