@@ -400,3 +400,11 @@
   }
   :is(.page-team,.page-vacancies,.page-offices) .shared-footer-bottom span{height:18px;white-space:nowrap}
 }
+
+@media(max-width:899px){
+  .page-team .shared-site-header{border-bottom:0}
+}
+@media(min-width:600px) and (max-width:899px){
+  /* Белая шапка перекрывает лишнюю линию, встроенную в исходный растр на 69 px. */
+  .page-team .shared-site-header{height:70px}
+}

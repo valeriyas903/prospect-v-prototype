@@ -1086,11 +1086,15 @@
     if (!mobile || !tablet) return;
     const sources = new Map([...mobile.querySelectorAll(':scope > .text')].map(node => [(node.dataset.name || '').replace(/\s+/g,' ').trim(),node]));
     tablet.querySelectorAll(':scope > .text').forEach(node => {
+      /* У планшетной оболочки своя типографика: не копируем сюда стили 390. */
+      if (node.matches('.n609_4336,.n609_4180,.n609_4186,.n609_4187')) return;
       const source = sources.get((node.dataset.name || '').replace(/\s+/g,' ').trim());
       if (!source) return;
       const sourceStyle = getComputedStyle(source);
       node.style.setProperty('font-size',sourceStyle.fontSize,'important');
       node.style.setProperty('line-height',sourceStyle.lineHeight,'important');
+      node.style.setProperty('height','auto','important');
+      node.style.setProperty('min-height','0','important');
       const sourceParts = source.querySelectorAll('span');
       node.querySelectorAll('span').forEach((part,index) => {
         const style = getComputedStyle(sourceParts[index] || source);
@@ -1107,6 +1111,7 @@
       {title:'Свидетельства о',description:'«Допуск к',frame:'Frame 55'},
     ];
     document.querySelectorAll('.page-index .adaptive').forEach(root => {
+      if (getComputedStyle(root).display === 'none') return;
       const start = homeSectionHeading(root,'Аккредитации');
       const end = homeSectionHeading(root,'Новости');
       if (!start || !end) return;
@@ -1140,8 +1145,6 @@
           });
           title.style.setProperty('top',`${top(frame)+insetY}px`,'important');
           if (tablet) [title,description].forEach(node => {
-            node.style.setProperty('width','220px','important');
-            node.style.setProperty('max-width','220px','important');
             node.style.setProperty('overflow-wrap','normal','important');
             node.style.setProperty('word-break','normal','important');
           });
@@ -1176,18 +1179,22 @@
           });
         }
         if (desktop || compact || tablet || mobile) description.style.setProperty('height','auto','important');
-        const actualTitleHeight = title.getBoundingClientRect().height;
-        const effectiveTitleSlot = Math.max(titleSlot,actualTitleHeight);
-        title.style.setProperty('height',`${effectiveTitleSlot}px`,'important');
-        const descriptionTop = top(title)+effectiveTitleSlot+(mobile ? 8 : 12);
-        description.style.setProperty('top',`${descriptionTop}px`,'important');
-        const descriptionHeight = Number.parseFloat(getComputedStyle(description).height) || 0;
-        const bottomInset = mobile ? 30 : tablet ? 28 : compact ? 16 : 20;
-        const requiredHeight = descriptionTop+descriptionHeight-top(frame)+bottomInset;
-        frame.style.setProperty('height',`${requiredHeight}px`,'important');
-        cards.push({frame,title,description});
+        /* CSS-высота не зависит от zoom/transform активного адаптива. */
+        const actualTitleHeight = Number.parseFloat(getComputedStyle(title).height) || 0;
+        cards.push({frame,title,description,actualTitleHeight});
       });
       if (cards.length !== pairs.length) return;
+      const sharedTitleSlot = Math.max(titleSlot,...cards.map(card => card.actualTitleHeight));
+      cards.forEach(card => {
+        const {frame,title,description} = card;
+        title.style.setProperty('height',`${sharedTitleSlot}px`,'important');
+        const descriptionTop = top(title)+sharedTitleSlot+(mobile ? 8 : 12);
+        description.style.setProperty('top',`${descriptionTop}px`,'important');
+        const descriptionHeight = Number.parseFloat(getComputedStyle(description).height) || 0;
+        const bottomInset = mobile ? 12 : tablet ? 28 : compact ? 16 : 20;
+        const requiredHeight = descriptionTop+descriptionHeight-top(frame)+bottomInset;
+        frame.style.setProperty('height',`${requiredHeight}px`,'important');
+      });
       const equalHeight = Math.max(...cards.map(card => Number.parseFloat(getComputedStyle(card.frame).height) || 0));
       const equalWidth = Math.min(...cards.map(card => Number.parseFloat(getComputedStyle(card.frame).width) || 0));
       cards.forEach(card => {
@@ -1202,25 +1209,10 @@
             node.style.setProperty('top',`${top(node)+delta}px`,'important');
           });
         }
-        if (getComputedStyle(root).display !== 'none') {
-          const oldNewsTop = top(end);
-          const rootBounds = root.getBoundingClientRect();
-          const rootScale = rootBounds.width/(Number.parseFloat(root.dataset.width) || 390) || 1;
-          const visualTop = node => (node.getBoundingClientRect().top-rootBounds.top)/rootScale;
-          const visualBottom = node => (node.getBoundingClientRect().bottom-rootBounds.top)/rootScale;
-          const newsDelta = Math.max(...cards.map(card => visualBottom(card.frame)))+50-visualTop(end);
-          if (Math.abs(newsDelta) > .01) {
-            [...root.querySelectorAll(':scope > .node')].forEach(node => {
-              if (top(node) >= oldNewsTop-1) node.style.setProperty('top',`${top(node)+newsDelta}px`,'important');
-            });
-            root.style.height = `${(Number.parseFloat(root.style.height) || 0)+newsDelta}px`;
-          }
-        }
       }
     });
   };
   initAccreditationTypography();
-  if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(initAccreditationTypography));
   const initNewsPageLinks = () => {
     const open = () => { window.location.href = 'news.html'; };
     document.querySelectorAll('.page-index .button-text').forEach(button => {
@@ -1777,7 +1769,10 @@
             if (row.button) {
               groupMap.set(row.button,row.sectionIndex);
               const oldButtonTop = top(row.button);
-              const targetButtonTop = physicalTop(row.heading)+height(row.heading)-height(row.button);
+              const referenceEdge = row.button === projectButton && projectHeader
+                ? physicalTop(projectHeader)+height(projectHeader)
+                : physicalTop(row.content);
+              const targetButtonTop = referenceEdge-headerGap-height(row.button);
               const buttonDelta = targetButtonTop-oldButtonTop;
               row.button.style.setProperty('top',`${targetButtonTop}px`,'important');
               actionNodes.add(row.button);
@@ -1797,9 +1792,10 @@
           const historyTitle = nodes.find(node => node.classList.contains('n609_3385'));
           const historySectionIndex = sections.findIndex(section => section.node === historyHeading);
           if (historyTitle && historyContent && historySectionIndex >= 0) {
-            const captionTop = physicalTop(historyTitle)+height(historyTitle)+20;
             const image = nodes.find(node => node.classList.contains('n609_3383'));
             const setTop = (selector,value) => nodes.filter(node => node.matches(selector)).forEach(node => node.style.setProperty('top',`${value}px`,'important'));
+            setTop('.n609_3385',physicalTop(historyHeading)+height(historyHeading)+headerGap);
+            const captionTop = physicalTop(historyTitle)+height(historyTitle)+20;
             setTop(':is(.n609_3386,.n609_3387,.n609_3388,.n609_3389)',captionTop);
             const imageTop = captionTop+height(historyContent)+8;
             setTop('.n609_3383',imageTop);
@@ -1841,17 +1837,47 @@
         const delta = bottom+target-nextStart;
         if (Math.abs(delta) > .01) shiftSection(index+1,delta);
       });
+      /* У последней секции тоже есть полноценный нижний отступ до футера. */
+      const footer = newsHeading ? nodes.filter(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(getComputedStyle(node).backgroundColor) && top(node) > top(newsHeading)).sort((a,b) => top(a)-top(b))[0] : null;
+      if (footer && newsIndex >= 0) {
+        const footerStart = physicalTop(footer);
+        const newsContent = nodes.filter(node => groupMap.get(node) === newsIndex && isLayoutContent(node) && physicalTop(node) < footerStart-1);
+        if (newsContent.length) {
+          const newsBottom = Math.max(...newsContent.map(node => physicalTop(node)+height(node)));
+          const delta = newsBottom+target-footerStart;
+          if (Math.abs(delta) > .01) {
+            const oldFooterTop = top(footer);
+            nodes.forEach(node => {
+              if (top(node) >= oldFooterTop-2) node.style.setProperty('top',`${top(node)+delta}px`,'important');
+            });
+          }
+          const sharedFooter = document.body.querySelector(':scope > .shared-site-footer');
+          const rootScale = root.getBoundingClientRect().width/(version === 'v1400' ? 1400 : 1024) || 1;
+          const visibleFooterHeight = sharedFooter && getComputedStyle(sharedFooter).display !== 'none'
+            ? sharedFooter.getBoundingClientRect().height/rootScale
+            : height(footer);
+          root.style.height = `${top(footer)+visibleFooterHeight}px`;
+        }
+      }
       root.dataset.sectionGap = String(target);
     };
     layout();
-    if (document.fonts?.ready) document.fonts.ready.then(() => requestAnimationFrame(layout));
-    let frame = 0;
-    addEventListener('resize',() => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(layout);
-    },{passive:true});
+    return layout;
   };
-  initHomeSectionSpacing();
+  const layoutHomeSections = initHomeSectionSpacing();
+  let typographyFrame = 0;
+  const refreshHomeTypography = () => {
+    cancelAnimationFrame(typographyFrame);
+    typographyFrame = requestAnimationFrame(() => {
+      /* Сначала фиксируем активный адаптив и его zoom, затем измеряем текст. */
+      initUnifiedHeader();
+      initSharedMobileTypography();
+      initAccreditationTypography();
+      layoutHomeSections();
+    });
+  };
+  if (document.fonts?.ready) document.fonts.ready.then(refreshHomeTypography);
+  addEventListener('resize',refreshHomeTypography,{passive:true});
   const initFooterGrid = () => {
     const configs = {
       v1400:{frame:'Frame 73',navX:626,navY:82,navStep:24,navWidth:58,contactX:700,contactY:82,emailY:109,addressY:145,phoneY:190,formTop:29,formLeft:37,formWidth:322,formHeight:206,dividerGap:30,map:{left:959,top:29,width:393,height:224.6}},
@@ -2063,16 +2089,13 @@
       sharedFooter.style.removeProperty('top');
       return;
     }
-    const rootBounds = root.getBoundingClientRect();
-    const baseWidth = Number.parseFloat(root.dataset.width) || rootBounds.width;
-    const rootScale = baseWidth ? rootBounds.width/baseWidth : 1;
-    const teamCompactHeight = innerWidth < 600 ? 641 : root.classList.contains('v768') ? 719*(innerWidth/768) : null;
-    const legacyHeight = document.body.classList.contains('page-team') && teamCompactHeight !== null
-      ? teamCompactHeight
-      : (root.classList.contains('v1024') ? 720 : 598)*rootScale;
-    const rootTop = rootBounds.top+scrollY;
     sharedFooter.classList.add('shared-site-footer--overlay');
-    sharedFooter.style.top = `${rootTop+rootBounds.height-legacyHeight}px`;
+    /* Высота видимого футера участвует в нижнем отступе последней секции. */
+    layoutHomeSections();
+    const rootBounds = root.getBoundingClientRect();
+    const rootTop = rootBounds.top+scrollY;
+    const footerHeight = sharedFooter.getBoundingClientRect().height;
+    sharedFooter.style.top = `${rootTop+rootBounds.height-footerHeight}px`;
   };
   initSharedFooter();
   const scheduleSharedFooter = () => requestAnimationFrame(() => requestAnimationFrame(initSharedFooter));
@@ -2190,7 +2213,7 @@
           }
           return null;
         });
-        const equalHeight = mobile ? Math.max(...cards.map(cssHeight)) : 328;
+        const equalHeight = mobile ? Math.max(...cards.map(cssHeight)) : 344;
         const firstTop = top(cards[0]);
         const button = [...root.querySelectorAll(':scope > .button-text')].find(node => normalize(node.textContent) === 'больше проектов');
         const oldButtonTop = button ? top(button) : 0;
@@ -2394,6 +2417,22 @@
         });
         root.style.height = `${(Number.parseFloat(root.style.height) || 0)+delta}px`;
       };
+      if (!mobile && historyHeading && serviceHeading) {
+        const historyTitle = allNodes.find(node => node.classList.contains('n609_3908'));
+        const captions = allNodes.filter(node => node.matches('.n609_3911,.n609_3912'));
+        if (historyTitle && captions.length) {
+          const captionTop = Math.min(...captions.map(visualTop));
+          const serviceTop = visualTop(serviceHeading);
+          const delta = visualBottom(historyTitle)+10-captionTop;
+          if (Math.abs(delta) > .01) {
+            allNodes.forEach(node => {
+              const nodeTop = visualTop(node);
+              if (nodeTop >= captionTop-1 && nodeTop < serviceTop-1) setTop(node,top(node)+delta);
+            });
+            root.style.height = `${(Number.parseFloat(root.style.height) || 0)+delta}px`;
+          }
+        }
+      }
       if (historyHeading && serviceHeading) {
         const historyContent = allNodes.filter(node => {
           const style = getComputedStyle(node);
@@ -2414,6 +2453,7 @@
       }
       const footer = newsHeading ? allNodes.filter(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(getComputedStyle(node).backgroundColor) && top(node) > top(newsHeading)).sort((a,b) => top(a)-top(b))[0] : null;
       if (footer && newsButton) moveFrom(footer,visualBottom(newsButton)+sectionGap);
+      if (footer) root.style.height = `${top(footer)+cssHeight(footer)}px`;
       root.dataset.mobileSectionGap = String(sectionGap);
     });
     fitMobile();
@@ -2481,7 +2521,7 @@
             labelTop = valueTop+cssNumber(row.value,'height')+10;
           });
         } else {
-          const labelWidth = tablet ? 76 : 88;
+          const labelWidth = tablet ? 86 : 88;
           const columnGap = root.classList.contains('v1024') ? 10 : 16;
           const rowGap = tablet ? 12 : 10;
           const photos = [...root.querySelectorAll(':scope > .photo-effect')].filter(photo => {
@@ -2492,18 +2532,28 @@
           let valueLeft = tablet ? cssNumber(card,'left')+466*(cssNumber(card,'width')/732) : Math.max(...rows.map(row => cssNumber(row.value,'left')));
           valueLeft = Math.max(valueLeft,photoRight+16+labelWidth+columnGap);
           const valueRight = Math.max(...rows.map(row => cssNumber(row.value,'left')+cssNumber(row.value,'width')));
-          rows.forEach(row => {
-            set(row.label,'left',valueLeft-columnGap-labelWidth);
-            set(row.label,'width',labelWidth);
-            set(row.value,'left',valueLeft);
-            set(row.value,'width',Math.max(80,valueRight-valueLeft));
-          });
-          let rowTop = rows[0].top;
-          rows.forEach(row => {
-            set(row.label,'top',rowTop);
-            set(row.value,'top',rowTop);
-            rowTop += Math.max(cssNumber(row.label,'height'),cssNumber(row.value,'height'))+rowGap;
-          });
+          if (!root.classList.contains('v1024')) {
+            rows.forEach(row => {
+              set(row.label,'left',valueLeft-columnGap-labelWidth);
+              set(row.label,'width',labelWidth);
+              set(row.value,'left',valueLeft);
+              set(row.value,'width',Math.max(80,valueRight-valueLeft));
+            });
+            let rowTop = rows[0].top;
+            rows.forEach(row => {
+              set(row.label,'top',rowTop);
+              set(row.value,'top',rowTop);
+              rowTop += Math.max(cssNumber(row.label,'height'),cssNumber(row.value,'height'))+rowGap;
+            });
+          }
+          if (tablet) {
+            const year = texts.find(node => /^\[\d{4}\]$/.test(normalize(node.textContent)));
+            const code = texts.find(node => /^\[A-\d+\]$/.test(normalize(node.textContent)));
+            const metadataHeight = Math.max(cssNumber(year,'height'),cssNumber(code,'height'));
+            const metadataTop = cssNumber(card,'top')+cssNumber(card,'height')-metadataHeight-16;
+            if (year) set(year,'top',metadataTop);
+            if (code) set(code,'top',metadataTop);
+          }
           if (root.classList.contains('v1024')) {
             const title = texts.find(node => getComputedStyle(node).fontFamily.includes('Merriweather'));
             if (title) {
@@ -2515,15 +2565,6 @@
               title.style.setProperty('line-height',title.textContent.includes('Объединённый банк') ? '27px' : '34px','important');
               title.style.setProperty('height','auto','important');
             }
-            const rowOffsets = [88,140,171];
-            rows.forEach((row,index) => {
-              set(row.label,'top',cssNumber(card,'top')+rowOffsets[index]);
-              set(row.value,'top',cssNumber(card,'top')+rowOffsets[index]);
-            });
-            const year = texts.find(node => /^\[\d{4}\]$/.test(normalize(node.textContent)));
-            const code = texts.find(node => /^\[A-\d+\]$/.test(normalize(node.textContent)));
-            if (year) set(year,'top',cssNumber(card,'top')+259);
-            if (code) set(code,'top',cssNumber(card,'top')+259);
           }
         }
 

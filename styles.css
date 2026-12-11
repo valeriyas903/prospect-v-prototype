@@ -7,7 +7,7 @@
 :root{color-scheme:light;background:#fff;font-synthesis:none}
 *{box-sizing:border-box}
 html{margin:0;background:#fff;scroll-behavior:smooth}
-body{margin:0;min-width:320px;background:#fff;color:#000;font-family:Geist;position:relative;overflow-x:hidden}
+body{margin:0;min-width:0;background:#fff;color:#000;font-family:Geist;position:relative;overflow-x:hidden}
 .adaptive{position:relative;margin:0 auto;display:none;overflow:hidden;background:#fff;transform-origin:top left}
 .adaptive>.node{position:absolute}
 .node{position:absolute;margin:0;padding:0}
@@ -110,7 +110,7 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .contact-text{color:rgba(255,255,255,.5)!important}
 .page-index .text[data-name="Эл. почта"],.page-index .text[data-name="Введите сообщение"],.page-index .text[data-name="Прикрепить файл"],.n609_3044,.n609_3051,.n609_3123,.n609_3130,.n609_3575,.n609_3582,.n609_4396,.n609_4403,.n609_4752,.n609_4759{color:rgba(255,255,255,.6)!important}
 .v1400 .n609_2779{left:381px!important;width:638px!important}
-.v1024 .n609_3385{top:900px!important;line-height:32px!important}
+.v1024 .n609_3385{line-height:32px!important}
 .v1024 .n609_3386{left:204px!important;width:638px!important}
 .v768 .n609_3908{top:791px!important;line-height:30px!important}
 .v768 .n609_3909{left:20px!important;width:728px!important}
@@ -167,7 +167,6 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .v1400 .n609_2811,.v1024 .n609_3417,.v768 .n629_597,.v390 .n609_4470{border-top:0!important;border-left:0!important}
 /* Нижний отступ первой карточки совпадает с ритмом остальных проектов. */
 .v1400 .n609_2864{height:305px!important}
-.v1024 .n609_3661{height:336.5px!important}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.project-card,.project-card .text,.menu-toggle span,.gallery-card{transition:none}}
 /* На планшете заголовки проектов используют общую ширину и свободную высоту строк. */
 .page-projects .v768 :where(.n609_5875,.n609_5895,.n609_5915,.n609_5935,.n609_5956,.n609_5976,.n609_5996,.n609_6016,.n609_6036,.n609_6057,.n609_6077,.n609_6097,.n609_6118,.n609_6138){width:353px!important;height:auto!important}
