@@ -587,6 +587,7 @@
       });
       objects.style.setProperty('left',heritage.style.left,'important');
       objects.style.setProperty('width',heritage.style.width,'important');
+      objects.style.setProperty('text-align','right','important');
       image.style.setProperty('top',`${captionTop+36+10}px`,'important');
     });
     document.querySelectorAll('.page-index :is(.v1400,.v1024)').forEach(root => {
@@ -996,8 +997,8 @@
         const titleWidth = stacked ? listWidth-inner*2 : listWidth-config.dateColumn;
         place(title,titleLeft,titleWidth);
         title.dataset.newsRole = 'title';
-        const titleSize = {v1400:14.5833,v1024:10.6667,v768:16,v390:14}[version];
-        const titleLine = {v1400:20,v1024:14,v768:20,v390:17}[version];
+        const titleSize = {v1400:14.5833,v1024:10.6667,v768:14,v390:14}[version];
+        const titleLine = {v1400:20,v1024:14,v768:17,v390:17}[version];
         title.style.setProperty('font-size',`${titleSize}px`,'important');
         title.style.setProperty('line-height',`${titleLine}px`,'important');
         title.querySelectorAll('span').forEach(span => {
@@ -1079,6 +1080,26 @@
     });
   };
   initHomePolish();
+  const initSharedMobileTypography = () => {
+    const mobile = document.querySelector('.page-index .v390');
+    const tablet = document.querySelector('.page-index .v768');
+    if (!mobile || !tablet) return;
+    const sources = new Map([...mobile.querySelectorAll(':scope > .text')].map(node => [(node.dataset.name || '').replace(/\s+/g,' ').trim(),node]));
+    tablet.querySelectorAll(':scope > .text').forEach(node => {
+      const source = sources.get((node.dataset.name || '').replace(/\s+/g,' ').trim());
+      if (!source) return;
+      const sourceStyle = getComputedStyle(source);
+      node.style.setProperty('font-size',sourceStyle.fontSize,'important');
+      node.style.setProperty('line-height',sourceStyle.lineHeight,'important');
+      const sourceParts = source.querySelectorAll('span');
+      node.querySelectorAll('span').forEach((part,index) => {
+        const style = getComputedStyle(sourceParts[index] || source);
+        part.style.setProperty('font-size',style.fontSize,'important');
+        part.style.setProperty('line-height',style.lineHeight,'important');
+      });
+    });
+  };
+  initSharedMobileTypography();
   const initAccreditationTypography = () => {
     const top = node => Number.parseFloat(node?.style.top) || 0;
     const pairs = [
@@ -1094,9 +1115,9 @@
       const compact = root.classList.contains('v1024');
       const tablet = root.classList.contains('v768');
       const mobile = root.classList.contains('v390');
-      const titleSize = compact ? 20 : tablet ? 16 : mobile ? 20 : 28;
-      const titleLine = compact ? 24 : tablet ? 21 : mobile ? 26 : 34;
-      const titleSlot = compact ? 72 : tablet ? 63 : mobile ? 78 : desktop ? 102 : 0;
+      const titleSize = compact ? 20 : tablet || mobile ? 20 : 28;
+      const titleLine = compact ? 24 : tablet || mobile ? 26 : 34;
+      const titleSlot = compact ? 72 : tablet || mobile ? 78 : desktop ? 102 : 0;
       const cards = [];
       pairs.forEach((pair,pairIndex) => {
         const title = nodes.find(node => node.classList.contains('text') && (node.dataset.name || '').startsWith(pair.title));
@@ -1149,8 +1170,8 @@
         });
         if (compact || tablet || mobile) {
           [description,...description.querySelectorAll('span')].forEach(node => {
-            node.style.setProperty('font-size',compact ? '14px' : tablet ? '12px' : '14px','important');
-            node.style.setProperty('line-height',compact ? '20px' : mobile ? '24px' : tablet ? '18px' : '21px','important');
+            node.style.setProperty('font-size','14px','important');
+            node.style.setProperty('line-height',compact ? '20px' : '24px','important');
             if (mobile) node.style.setProperty('letter-spacing','0','important');
           });
         }
