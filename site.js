@@ -837,8 +837,8 @@
   initHomeFullBleed();
   const initHomePolish = () => {
     const configs = {
-      v1400:{width:1400,padding:36.4583,gap:14.5833,dateColumn:80.2083,square:28},
-      v1024:{width:1024,padding:26.6667,gap:10.6667,dateColumn:58.6667,square:24},
+      v1400:{width:1400,padding:36.4583,gap:14.5833,dateColumn:135,square:28},
+      v1024:{width:1024,padding:26.6667,gap:10.6667,dateColumn:124,square:24},
       v768:{width:768,padding:18,gap:18,dateColumn:0,square:24},
       v390:{width:390,padding:16,gap:0,dateColumn:0,square:22},
     };
@@ -903,7 +903,11 @@
         projectTitle.style.setProperty('height','auto','important');
         projectTitle.style.setProperty('text-align','center','important');
       }
-      if (projectButton && projectHeader) projectButton.style.setProperty('top',`${top(projectHeader)+Number.parseFloat(getComputedStyle(projectHeader).height)-24-Number.parseFloat(getComputedStyle(projectButton).height)}px`,'important');
+      if (projectButton && version === 'v1024') {
+        const headingHeight = Number.parseFloat(getComputedStyle(projects.start).height) || 0;
+        const buttonHeight = Number.parseFloat(getComputedStyle(projectButton).height) || 0;
+        projectButton.style.setProperty('top',`${top(projects.start)+(headingHeight-buttonHeight)/2}px`,'important');
+      } else if (projectButton && projectHeader) projectButton.style.setProperty('top',`${top(projectHeader)+Number.parseFloat(getComputedStyle(projectHeader).height)-24-Number.parseFloat(getComputedStyle(projectButton).height)}px`,'important');
 
       const vacancies = section('Вакансии','Аккредитации');
       const vacancyButton = vacancies.nodes.find(node => node.classList.contains('button-text') && normalize(node.textContent).toUpperCase() === 'ВСЕ ВАКАНСИИ');
@@ -911,7 +915,11 @@
       const lastVacancyDivider = vacancyDividers.at(-1);
       if (vacancyButton && vacancyDividers[0]) {
         const stacked = version === 'v768' || version === 'v390';
-        const targetTop = stacked ? top(lastVacancyDivider)+24 : top(vacancyDividers[0])-24-(Number.parseFloat(getComputedStyle(vacancyButton).height) || 0);
+        const targetTop = stacked
+          ? top(lastVacancyDivider)+24
+          : version === 'v1024'
+            ? top(vacancies.start)+((Number.parseFloat(getComputedStyle(vacancies.start).height) || 0)-(Number.parseFloat(getComputedStyle(vacancyButton).height) || 0))/2
+            : top(vacancyDividers[0])-24-(Number.parseFloat(getComputedStyle(vacancyButton).height) || 0);
         vacancyButton.style.setProperty('top',`${targetTop}px`,'important');
         if (stacked) {
           vacancyButton.style.setProperty('left',`${(config.width-vacancyButton.getBoundingClientRect().width)/2}px`,'important');
@@ -950,7 +958,7 @@
       const photo = newsNodes.find(node => node.classList.contains('photo-effect'));
       if (photo) photo.classList.add('news-photo');
       const textFrame = desktop ? newsNodes.find(node => node.classList.contains('frame') && node.dataset.name === 'Frame 67') : null;
-      const desktopRowHeight = {v1400:43.75,v1024:32}[version];
+      const desktopRowHeight = {v1400:43.75,v1024:48}[version];
       const newsGridTop = desktop
         ? top(newsHeading)+(Number.parseFloat(getComputedStyle(newsHeading).height) || 0)+32
         : null;
@@ -989,7 +997,15 @@
         const dateWidth = stacked ? listWidth-inner*2 : config.dateColumn-12;
         place(node,listLeft+inner,dateWidth);
         node.dataset.newsRole = 'date';
-        node.style.setProperty('height',desktop ? `${desktopRowHeight}px` : '20px','important');
+        const dateSize = {v1400:12,v1024:12,v768:12,v390:12}[version];
+        const dateLine = {v1400:16,v1024:16,v768:18,v390:18}[version];
+        node.style.setProperty('font-size',`${dateSize}px`,'important');
+        node.style.setProperty('line-height',`${dateLine}px`,'important');
+        node.style.setProperty('height',desktop ? `${dateLine}px` : '20px','important');
+        node.querySelectorAll('span').forEach(span => {
+          span.style.setProperty('font-size',`${dateSize}px`,'important');
+          span.style.setProperty('line-height',`${dateLine}px`,'important');
+        });
         node.style.setProperty('text-align',version === 'v390' ? 'right' : 'left','important');
         const title = titles[index];
         if (!title) return;
@@ -997,8 +1013,8 @@
         const titleWidth = stacked ? listWidth-inner*2 : listWidth-config.dateColumn;
         place(title,titleLeft,titleWidth);
         title.dataset.newsRole = 'title';
-        const titleSize = {v1400:14.5833,v1024:10.6667,v768:14,v390:14}[version];
-        const titleLine = {v1400:20,v1024:14,v768:17,v390:17}[version];
+        const titleSize = {v1400:14.5833,v1024:13,v768:18,v390:14}[version];
+        const titleLine = {v1400:18,v1024:18,v768:21.6,v390:16.8}[version];
         title.style.setProperty('font-size',`${titleSize}px`,'important');
         title.style.setProperty('line-height',`${titleLine}px`,'important');
         title.querySelectorAll('span').forEach(span => {
@@ -1014,8 +1030,10 @@
         title.querySelectorAll('span').forEach(span => span.style.setProperty('white-space',desktop ? 'nowrap' : 'normal','important'));
       });
       const cssHeight = node => Number.parseFloat(getComputedStyle(node).height) || 0;
+      const compactRowHeight = version === 'v768' ? 88 : null;
+      if (photo && compactRowHeight) photo.style.setProperty('height',`${compactRowHeight*(dividers.length-1)}px`,'important');
       const photoHeight = photo && version !== 'v390' ? cssHeight(photo) : 0;
-      const rowHeight = desktop ? desktopRowHeight : photoHeight ? photoHeight/(dividers.length-1) : {v768:100,v390:90}[version];
+      const rowHeight = desktop ? desktopRowHeight : compactRowHeight || (photoHeight ? photoHeight/(dividers.length-1) : {v768:88,v390:90}[version]);
       const rowGap = stacked ? 8 : 0;
       const titleLineHeight = Math.max(0,...titles.map(node => Number.parseFloat(getComputedStyle(node).lineHeight) || 0));
       const titleSlot = titleLineHeight*(desktop ? 1 : 2);
@@ -1044,12 +1062,13 @@
         const date = dates[index];
         if (date) {
           if (!stacked) {
-            date.style.setProperty('height',`${titleLineHeight}px`,'important');
-            date.style.setProperty('line-height',`${titleLineHeight}px`,'important');
+            const dateLineHeight = Number.parseFloat(getComputedStyle(date).lineHeight) || titleLineHeight;
+            date.style.setProperty('height',`${dateLineHeight}px`,'important');
+            date.style.setProperty('line-height',`${dateLineHeight}px`,'important');
           }
           const dateTop = stacked
             ? rowTop+(rowHeight-stackedContentHeight)/2+titleSlot+rowGap
-            : titleTop;
+            : rowTop+(rowHeight-cssHeight(date))/2;
           date.style.setProperty('top',`${dateTop}px`,'important');
         }
       });
@@ -1070,7 +1089,10 @@
       }
       if (newsButton) {
         if (desktop) newsButton.textContent = 'Посмотреть все';
-        newsButton.style.setProperty('top',`${top(firstDivider)-24-cssHeight(newsButton)}px`,'important');
+        const newsButtonTop = version === 'v1024'
+          ? top(newsHeading)+(cssHeight(newsHeading)-cssHeight(newsButton))/2
+          : top(firstDivider)-24-cssHeight(newsButton);
+        newsButton.style.setProperty('top',`${newsButtonTop}px`,'important');
         newsButton.style.setProperty('right',`${config.padding}px`,'important');
         if (version === 'v390') {
           newsButton.style.setProperty('left','auto','important');
@@ -1087,7 +1109,7 @@
     const sources = new Map([...mobile.querySelectorAll(':scope > .text')].map(node => [(node.dataset.name || '').replace(/\s+/g,' ').trim(),node]));
     tablet.querySelectorAll(':scope > .text').forEach(node => {
       /* У планшетной оболочки своя типографика: не копируем сюда стили 390. */
-      if (node.matches('.n609_4336,.n609_4180,.n609_4186,.n609_4187')) return;
+      if (node.matches('.n609_4336,.n609_4180,.n609_4186,.n609_4187,[data-news-role]')) return;
       const source = sources.get((node.dataset.name || '').replace(/\s+/g,' ').trim());
       if (!source) return;
       const sourceStyle = getComputedStyle(source);
@@ -1306,7 +1328,7 @@
   const initContactForm = () => {
     const configs = {
       v1400:{width:1400,height:565},
-      v1024:{width:1024,height:640},
+      v1024:{width:1024,height:460},
       v768:{width:768,height:612},
       v390:{width:390,height:608},
     };
@@ -1772,17 +1794,40 @@
               const referenceEdge = row.button === projectButton && projectHeader
                 ? physicalTop(projectHeader)+height(projectHeader)
                 : physicalTop(row.content);
-              const targetButtonTop = referenceEdge-headerGap-height(row.button);
+              const isProjectRow = row.button === projectButton && projectHeader;
+              const targetButtonTop = isProjectRow
+                ? referenceEdge-headerGap-height(projectTitle)
+                : physicalTop(row.heading)+(height(row.heading)-height(row.button))/2;
               const buttonDelta = targetButtonTop-oldButtonTop;
-              row.button.style.setProperty('top',`${targetButtonTop}px`,'important');
+              if (isProjectRow) {
+                projectHeader.style.setProperty('translate','0 -14px','important');
+                [row.heading,projectTitle,row.button].forEach(node => {
+                  node.style.setProperty('translate',`0 ${targetButtonTop-physicalTop(node)}px`,'important');
+                  actionNodes.add(node);
+                });
+              } else {
+                row.button.style.setProperty('top',`${targetButtonTop}px`,'important');
+              }
               actionNodes.add(row.button);
-              nodes.filter(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs(top(node)-oldButtonTop) < 3).forEach(frame => {
+              if (!isProjectRow) nodes.filter(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs(top(node)-oldButtonTop) < 3).forEach(frame => {
                 frame.style.setProperty('top',`${top(frame)+buttonDelta}px`,'important');
                 groupMap.set(frame,row.sectionIndex);
                 actionNodes.add(frame);
               });
+              if (isProjectRow) {
+                const projectButtonFrame = nodes.find(node => node.classList.contains('n609_3737'));
+                if (projectButtonFrame) {
+                  projectButtonFrame.style.setProperty('translate',`0 ${targetButtonTop-physicalTop(projectButtonFrame)}px`,'important');
+                  projectButtonFrame.style.setProperty('left','auto','important');
+                  projectButtonFrame.style.setProperty('right',`${actionPadding}px`,'important');
+                  groupMap.set(projectButtonFrame,row.sectionIndex);
+                  actionNodes.add(projectButtonFrame);
+                }
+              }
             }
-            const contentDelta = physicalTop(row.heading)+height(row.heading)+headerGap-physicalTop(row.content);
+            const contentDelta = row.button === projectButton && projectHeader
+              ? 0
+              : physicalTop(row.heading)+height(row.heading)+headerGap-physicalTop(row.content);
             if (Math.abs(contentDelta) <= .01) return;
             nodes.forEach(node => {
               if (groupMap.get(node) === row.sectionIndex && !actionNodes.has(node)) node.style.setProperty('top',`${top(node)+contentDelta}px`,'important');
@@ -1794,7 +1839,9 @@
           if (historyTitle && historyContent && historySectionIndex >= 0) {
             const image = nodes.find(node => node.classList.contains('n609_3383'));
             const setTop = (selector,value) => nodes.filter(node => node.matches(selector)).forEach(node => node.style.setProperty('top',`${value}px`,'important'));
-            setTop('.n609_3385',physicalTop(historyHeading)+height(historyHeading)+headerGap);
+            const historyTitleTop = physicalTop(historyHeading)+height(historyHeading)+headerGap;
+            setTop('.n609_3385',historyTitleTop);
+            historyHeading.style.setProperty('translate',`0 ${historyTitleTop-physicalTop(historyHeading)}px`,'important');
             const captionTop = physicalTop(historyTitle)+height(historyTitle)+20;
             setTop(':is(.n609_3386,.n609_3387,.n609_3388,.n609_3389)',captionTop);
             const imageTop = captionTop+height(historyContent)+8;
@@ -2148,11 +2195,13 @@
   };
   initHistoryVideo();
   const fitMobile = () => {
+    /* На iPhone innerWidth может расширяться до ширины макета: берём реальный viewport. */
+    const viewportWidth = document.documentElement.clientWidth || innerWidth;
     document.querySelectorAll('.adaptive').forEach(page => {
       const baseWidth = Number.parseFloat(page.dataset.width) || 390;
       const visible = getComputedStyle(page).display !== 'none';
-      if (innerWidth < 900 && visible && innerWidth < baseWidth) {
-        const scale = innerWidth/baseWidth;
+      if (viewportWidth < 900 && visible && viewportWidth < baseWidth) {
+        const scale = viewportWidth/baseWidth;
         page.style.transform = `scale(${scale})`;
         page.style.marginBottom = `${page.offsetHeight*(scale-1)}px`;
       } else {

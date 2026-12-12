@@ -305,7 +305,7 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .page-index .photo-effect.news-photo,.page-index .photo-effect.news-photo:hover{filter:sepia(.62) saturate(.58) contrast(.92) brightness(1.06)!important}
 .page-index .photo-effect.news-photo::after,.page-index .photo-effect.news-photo:hover::after{opacity:.2}
 .page-index [data-news-role="date"],.page-index [data-news-role="date"] span{font-family:'Geist Mono'!important;font-size:16px!important;line-height:20px!important;font-weight:300!important}
-.page-index .v390 [data-news-role="date"],.page-index .v390 [data-news-role="date"] span{font-size:12px!important;line-height:16px!important}
+.page-index :is(.v768,.v390) [data-news-role="date"],.page-index :is(.v768,.v390) [data-news-role="date"] span{font-size:12px!important;line-height:18px!important}
 .page-index [data-news-role="title"],.page-index [data-news-role="title"] span{font-family:'Geist Mono'!important;font-weight:300!important}
 /* Все светлые разделители повторяют линию карточек проектов. */
 .page-index .rectangle[style*="background-color:rgba(141,141,141,1)"]{height:1px!important;background-color:#dedede!important;transform:none!important}
@@ -367,10 +367,10 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
   .page-index .adaptive>.section-subtitle{visibility:visible!important;overflow:visible!important;pointer-events:auto!important;font-family:Merriweather!important;font-weight:400!important;text-transform:uppercase!important;letter-spacing:-.03em!important}
   .page-index .v1400>.section-subtitle{left:36.4583px!important;width:440px!important;height:17.5px!important;font-size:17.5px!important;line-height:17.5px!important}
   .page-index .v1024>.section-subtitle{left:26.6667px!important;width:320px!important;height:12.8px!important;font-size:12.8px!important;line-height:12.8px!important}
-  .page-index .v1400 :is([data-news-role="date"],[data-news-role="date"] span){font-size:11.6667px!important;line-height:16px!important}
-  .page-index .v1400 :is([data-news-role="title"],[data-news-role="title"] span){font-size:14.5833px!important;line-height:20px!important}
-  .page-index .v1024 :is([data-news-role="date"],[data-news-role="date"] span){font-size:8.5333px!important;line-height:12px!important}
-  .page-index .v1024 :is([data-news-role="title"],[data-news-role="title"] span){font-size:10.6667px!important;line-height:14px!important}
+  .page-index .v1400 :is([data-news-role="date"],[data-news-role="date"] span){font-size:12px!important;line-height:16px!important}
+  .page-index .v1400 :is([data-news-role="title"],[data-news-role="title"] span){font-size:14.5833px!important;line-height:18px!important}
+  .page-index .v1024 :is([data-news-role="date"],[data-news-role="date"] span){font-size:12px!important;line-height:16px!important}
+  .page-index .v1024 :is([data-news-role="title"],[data-news-role="title"] span){font-size:13px!important;line-height:18px!important}
 }
 
 /* Тёмная основная форма главной; drawer и мини-форма футера не затрагиваются. */
@@ -392,13 +392,13 @@ a.text:focus-visible,.mobile-menu a:focus-visible,.menu-toggle:focus-visible{out
 .page-index .contact-form .contact-submit{border-color:#fff;background:#fff;color:#181818}
 .page-index .contact-form .contact-submit:active{background:#fff;color:#181818}
 .page-index .contact-form .contact-submit:focus-visible{outline-color:#fff}
-.page-index .contact-form-v1400 .contact-form-heading{left:36.4583px;top:29.1667px;max-width:600px;font-size:21.875px;line-height:26px}
-.page-index .contact-form-v1400 .contact-form-rule{left:36.4583px;right:36.4583px;top:85.3125px}
-.page-index .contact-form-v1400 .contact-form-intro{left:36.4583px;top:111.5625px;width:401.0417px}
+.page-index .contact-form-v1400 .contact-form-heading{left:24px;top:29.1667px;max-width:600px;font-size:21.875px;line-height:26px}
+.page-index .contact-form-v1400 .contact-form-rule{left:24px;right:24px;top:85.3125px}
+.page-index .contact-form-v1400 .contact-form-intro{left:24px;top:111.5625px;width:400px}
 .page-index .contact-form-v1400 .contact-form-avatar{width:128px;height:128px}
-.page-index .contact-form-v1400 .contact-form-description{max-width:401.0417px;margin-top:24px;font-size:11.6667px;line-height:1.5}
-.page-index .contact-form-v1400 .contact-form-fields{left:483.3958px;top:111.5625px;width:433.1771px}
-.page-index .contact-form-v1400 .contact-form-middle{left:931.1042px;top:111.5625px;width:432.3958px;height:368.2292px}
+.page-index .contact-form-v1400 .contact-form-description{max-width:400px;margin-top:24px;font-size:11.6667px;line-height:1.5}
+.page-index .contact-form-v1400 .contact-form-fields{left:460px;top:111.5625px;width:480px}
+.page-index .contact-form-v1400 .contact-form-middle{left:976px;top:111.5625px;width:400px;height:368.2292px}
 .page-index .contact-form-v1400 .contact-field{height:61.3333px;font-size:11.6667px;line-height:16px}
 .page-index .contact-form-v1400 .contact-consent{gap:12px;margin-top:20px;font-size:11.6667px;line-height:16px}
 .page-index .contact-form-v1400 .contact-consent input{width:20px;height:20px}
@@ -570,6 +570,7 @@ input[type="checkbox"]:focus-visible{outline:2px solid currentColor;outline-offs
   .mobile-menu{display:flex;visibility:hidden;pointer-events:none;width:min(420px,100vw);padding:88px 24px 32px;background:#fff;color:#181818;border-left:1px solid #dedede;box-shadow:-20px 0 60px rgba(0,0,0,.12);transform:translateX(100%);transition:transform .32s cubic-bezier(.22,1,.36,1),visibility .32s}
   .mobile-menu.is-open{display:flex;visibility:visible;pointer-events:auto;transform:translateX(0)}
   .mobile-menu a{justify-content:center;border-bottom-color:#181818;color:#181818;text-align:center}
+  .page-vacancies .mobile-menu a{font-family:Merriweather;font-size:22px;font-weight:300;line-height:28px}
   .mobile-menu a:first-child{border-top-color:#181818}
   .mobile-menu-contact{border-color:#181818;color:#181818}
   .mobile-menu a:focus-visible,.mobile-menu-contact:focus-visible{outline-color:#181818}
@@ -710,8 +711,8 @@ body :is(button,.button-text) *{font-family:Geist!important;text-transform:upper
 .page-index .v1024 .n609_3383{left:50px!important;top:1084px!important;width:924px!important;height:420px!important;background-image:url('assets/8f64f7b04f933bb65e3c069f85bef856d45c86bf.webp')!important;background-position:center!important;filter:none!important}
 .page-index .v1024 :is(.n609_3398,.n609_3399,.n609_3400){top:1512px!important;font-size:14px!important;line-height:16px!important}
 .page-index .v1024 .n609_3398{left:50px!important;width:924px!important;height:20px!important}
-.page-index .v1024 .n609_3399{left:50px!important;width:60px!important;height:20px!important}
-.page-index .v1024 .n609_3400{left:914px!important;width:60px!important;height:20px!important;text-align:right!important}
+.page-index .v1024 .n609_3399{left:50px!important;width:60px!important;height:20px!important;justify-content:flex-start!important;text-align:left!important}
+.page-index .v1024 .n609_3400{left:914px!important;width:60px!important;height:20px!important;justify-content:flex-end!important;text-align:right!important}
 .page-index .v1024 :is(.n609_3391,.n609_3392){left:50px!important;top:1552px!important;width:924px!important}
 .page-index .v1024 .n609_3391{height:400px!important}
 .page-index .v1024 .n609_3392{height:70px!important}
@@ -825,4 +826,29 @@ body :is(button,.button-text) *{font-family:Geist!important;text-transform:upper
   body.page-index{--home-header-inset:max(0px,calc((100vw - 768px)/2))}
   .menu-toggle{right:max(18px,env(safe-area-inset-right))}
   .page-index .menu-toggle{right:calc(var(--home-header-inset) + 18px)}
+}
+
+/* Год и номер проекта не переносятся даже при масштабировании макета до 320 px. */
+.page-index .v390 .project-card-text[data-name^="["]{white-space:nowrap!important}
+.page-index .v390 .project-card-text[data-name="[2016]"],.page-index .v390 .project-card-text[data-name="[2017]"]{min-width:58px!important}
+.page-index .v390 .project-card-text[data-name^="[A-"]{min-width:48px!important}
+
+/* Номера услуг совпадают с первой строкой названий на планшетах. */
+.page-index :is(.service-drum-v1024.is-tablet-list,.service-drum-v768.is-simple) .service-drum-item{align-items:start;align-content:center}
+.page-index :is(.service-drum-v1024.is-tablet-list,.service-drum-v768.is-simple) .service-drum-number{align-self:start;margin-top:0;line-height:24px}
+.page-index :is(.service-drum-v1024.is-tablet-list,.service-drum-v768.is-simple) .service-drum-thumb{align-self:center}
+
+/* Разделитель под заголовком формы сохраняется на всех разрешениях. */
+.page-index .contact-form-v1024 .contact-form-rule{display:block;left:22px;right:22px;top:62px}
+.page-index .contact-form-v768 .contact-form-rule{display:block;left:18px;right:18px;top:64px}
+.page-index .contact-form-v390 .contact-form-rule{display:block;left:22px;right:22px;top:60px}
+
+/* Форма на 1024: фото с подписью слева, поля и кнопка одной колонкой справа. */
+.page-index .contact-form-v1024 .contact-form-intro{left:22px;top:80px;width:470px;display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:28px}
+.page-index .contact-form-v1024 .contact-form-description{max-width:334px;margin:0}
+.page-index .contact-form-v1024 .contact-form-fields{left:532px;top:80px;width:470px;display:block}
+.page-index .contact-form-v1024 .contact-consent{grid-column:auto}
+.page-index .contact-form-v1024 .contact-form-middle{display:none}
+@media(min-width:900px) and (max-width:1199px){
+  .page-index .contact-form-v1024 .contact-submit{grid-column:auto;width:100%!important}
 }
