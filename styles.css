@@ -852,3 +852,9 @@ body :is(button,.button-text) *{font-family:Geist!important;text-transform:upper
 @media(min-width:900px) and (max-width:1199px){
   .page-index .contact-form-v1024 .contact-submit{grid-column:auto;width:100%!important}
 }
+
+/* Линии карточек выступают на 10 px за границы их контента. */
+.page-index .adaptive:is(.v1400,.v1024) .project-card::after{left:var(--project-rule-left,0)!important;right:var(--project-rule-right,0)!important}
+
+/* На 768 заголовки новостей повторяют основной текст истории. */
+.page-index .v768 :is([data-news-role="title"],[data-news-role="title"] span){font-size:16px!important;line-height:19.2px!important}

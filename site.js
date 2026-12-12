@@ -2702,6 +2702,92 @@
   else scheduleMobileButtonAlignment();
   addEventListener('resize',scheduleMobileButtonAlignment,{passive:true});
 
+  /* Разделители выступают на 10 px за границы текстового контента. */
+  const initTextDividerAlignment = () => {
+    document.querySelectorAll('.page-index .adaptive').forEach(root => {
+      if (getComputedStyle(root).display === 'none') return;
+      const rootRect = root.getBoundingClientRect();
+      const rootWidth = Number.parseFloat(root.dataset.width) || rootRect.width;
+      const scale = rootRect.width/rootWidth;
+      if (!scale) return;
+      const longLines = [...root.querySelectorAll(':scope > .rectangle')].filter(node => {
+        if (node.dataset.name === 'Rectangle 2085655706' || /input background/i.test(node.dataset.name || '') || getComputedStyle(node).display === 'none') return false;
+        const rect = node.getBoundingClientRect();
+        return rect.height <= 2*scale && rect.width >= rootRect.width*.2;
+      });
+      const projectHeader = root.querySelector(':scope > .frame[data-name="Frame 1000002556"]');
+      if (projectHeader) longLines.push(projectHeader);
+      const headings = [...root.querySelectorAll(':scope > .section-subtitle')].filter(node => getComputedStyle(node).visibility !== 'hidden');
+      const texts = [...root.querySelectorAll(':scope > .text')].filter(node => {
+        const style = getComputedStyle(node);
+        return style.display !== 'none' && style.visibility !== 'hidden' && !node.classList.contains('button-text') && !node.classList.contains('section-subtitle');
+      });
+      longLines.forEach(node => {
+        const lineRect = node.getBoundingClientRect();
+        const previousHeading = headings.filter(heading => heading.getBoundingClientRect().top <= lineRect.top).at(-1);
+        const nextHeading = headings.find(heading => heading.getBoundingClientRect().top > lineRect.top);
+        const sectionTop = previousHeading ? previousHeading.getBoundingClientRect().top : rootRect.top;
+        const sectionBottom = nextHeading ? nextHeading.getBoundingClientRect().top : rootRect.bottom;
+        let content = texts.filter(text => {
+          const rect = text.getBoundingClientRect();
+          const center = (rect.top+rect.bottom)/2;
+          return center >= sectionTop && center < sectionBottom;
+        });
+        if (node === projectHeader) {
+          const firstCard = root.querySelector(':scope > .project-card');
+          if (firstCard) {
+            const cardRect = firstCard.getBoundingClientRect();
+            content = [...root.querySelectorAll(':scope > .text,:scope > .photo-effect')].filter(text => {
+              const rect = text.getBoundingClientRect();
+              const center = (rect.top+rect.bottom)/2;
+              return getComputedStyle(text).display !== 'none' && center >= cardRect.top && center <= cardRect.bottom;
+            });
+          }
+        }
+        if (!content.length) return;
+        const left = Math.min(...content.map(text => text.getBoundingClientRect().left));
+        const right = Math.max(...content.map(text => text.getBoundingClientRect().right));
+        node.style.setProperty('left',`${(left-rootRect.left)/scale-10}px`,'important');
+        node.style.setProperty('right','auto','important');
+        node.style.setProperty('width',`${(right-left)/scale+20}px`,'important');
+      });
+      root.querySelectorAll(':scope > .project-card').forEach(card => {
+        if (getComputedStyle(card,'::after').content === 'none') return;
+        const cardRect = card.getBoundingClientRect();
+        const content = [...root.querySelectorAll(':scope > .text,:scope > .photo-effect')].filter(node => {
+          if (getComputedStyle(node).display === 'none') return false;
+          const rect = node.getBoundingClientRect();
+          const x = (rect.left+rect.right)/2;
+          const y = (rect.top+rect.bottom)/2;
+          return x >= cardRect.left-1 && x <= cardRect.right+1 && y >= cardRect.top-1 && y <= cardRect.bottom+1;
+        });
+        if (!content.length) return;
+        const left = Math.min(...content.map(node => node.getBoundingClientRect().left));
+        const right = Math.max(...content.map(node => node.getBoundingClientRect().right));
+        card.style.setProperty('--project-rule-left',`${(left-cardRect.left)/scale-10}px`);
+        card.style.setProperty('--project-rule-right',`${(cardRect.right-right)/scale-10}px`);
+      });
+      root.querySelectorAll('.contact-form').forEach(form => {
+        const fields = form.querySelector('.contact-form-fields');
+        const rule = form.querySelector('.contact-form-rule');
+        if (!fields || !rule || getComputedStyle(rule).display === 'none') return;
+        const formRect = form.getBoundingClientRect();
+        const fieldsRect = fields.getBoundingClientRect();
+        rule.style.setProperty('left',`${(fieldsRect.left-formRect.left)/scale-10}px`,'important');
+        rule.style.setProperty('right',`${(formRect.right-fieldsRect.right)/scale-10}px`,'important');
+      });
+      if (root.classList.contains('v768')) root.querySelectorAll('[data-news-role="title"]').forEach(title => {
+        title.style.setProperty('font-size','16px','important');
+        title.style.setProperty('line-height','19.2px','important');
+      });
+    });
+  };
+  initTextDividerAlignment();
+  const scheduleTextDividerAlignment = () => requestAnimationFrame(() => requestAnimationFrame(initTextDividerAlignment));
+  if (document.fonts?.ready) document.fonts.ready.then(scheduleTextDividerAlignment);
+  else scheduleTextDividerAlignment();
+  addEventListener('resize',scheduleTextDividerAlignment,{passive:true});
+
   /* Scramble для текстовых ссылок и кнопок без рамки, только в активном viewport. */
   const initScrambleViewport = () => {
     const hoverMedia = matchMedia('(hover:hover) and (pointer:fine) and (min-width:1200px)');
