@@ -1747,12 +1747,22 @@
         alignButton(vacancyButton,nextDivider(vacancyButton),'top');
         alignButton(newsButton,nextDivider(newsButton),'top');
         const actionPadding = version === 'v1400' ? 36.4583 : 26.6667;
+        const actionWidth = version === 'v1024' && projectButton ? Number.parseFloat(getComputedStyle(projectButton).width) : 0;
+        const actionFrame = version === 'v1024' ? nodes.find(node => node.classList.contains('n609_3737')) : null;
+        const actionFrameWidth = actionFrame ? Number.parseFloat(getComputedStyle(actionFrame).width) : 0;
+        const actionLeft = designWidth-actionPadding-actionWidth;
+        const actionFrameLeft = designWidth-actionPadding-actionFrameWidth;
         [projectButton,vacancyButton,newsButton].filter(Boolean).forEach(button => {
-          button.style.setProperty('left','auto','important');
-          button.style.setProperty('right',`${actionPadding}px`,'important');
+          button.style.setProperty('left',actionWidth ? `${actionLeft}px` : 'auto','important');
+          button.style.setProperty('right',actionWidth ? 'auto' : `${actionPadding}px`,'important');
+          if (actionWidth) {
+            button.style.setProperty('width',`${actionWidth}px`,'important');
+            button.style.setProperty('text-align','left','important');
+          }
           nodes.filter(node => node.classList.contains('frame') && ['button','Discuss Project'].includes(node.dataset.name) && Math.abs(top(node)-top(button)) < 3).forEach(frame => {
-            frame.style.setProperty('left','auto','important');
-            frame.style.setProperty('right',`${actionPadding}px`,'important');
+            frame.style.setProperty('left',actionFrameWidth ? `${actionFrameLeft}px` : 'auto','important');
+            frame.style.setProperty('right',actionFrameWidth ? 'auto' : `${actionPadding}px`,'important');
+            if (actionFrameWidth) frame.style.setProperty('width',`${actionFrameWidth}px`,'important');
           });
         });
         if (newsButton && newsHeading) {
@@ -1818,8 +1828,9 @@
                 const projectButtonFrame = nodes.find(node => node.classList.contains('n609_3737'));
                 if (projectButtonFrame) {
                   projectButtonFrame.style.setProperty('translate',`0 ${targetButtonTop-physicalTop(projectButtonFrame)}px`,'important');
-                  projectButtonFrame.style.setProperty('left','auto','important');
-                  projectButtonFrame.style.setProperty('right',`${actionPadding}px`,'important');
+                  projectButtonFrame.style.setProperty('left',`${actionFrameLeft}px`,'important');
+                  projectButtonFrame.style.setProperty('right','auto','important');
+                  projectButtonFrame.style.setProperty('width',`${actionFrameWidth}px`,'important');
                   groupMap.set(projectButtonFrame,row.sectionIndex);
                   actionNodes.add(projectButtonFrame);
                 }
