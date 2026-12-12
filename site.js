@@ -946,7 +946,14 @@
       const footer = nodes.find(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(getComputedStyle(node).backgroundColor) && top(node) > top(newsHeading));
       const newsNodes = nodes.filter(node => top(node) >= top(newsHeading)-1 && (!footer || top(node) < top(footer)-1));
       if (version === 'v1400' || version === 'v1024') newsNodes.forEach(node => node.style.setProperty('translate','0 0','important'));
-      const dividers = newsNodes.filter(node => node.classList.contains('rectangle') && Number.parseFloat(getComputedStyle(node).height) <= 2).sort((a,b) => top(a)-top(b));
+      const dividers = newsNodes.filter(node => node.classList.contains('rectangle') && Number.parseFloat(getComputedStyle(node).height) <= 2 && (version !== 'v390' || node.dataset.name !== 'Rectangle 2085655880')).sort((a,b) => top(a)-top(b));
+      if (version === 'v390' && dividers.length === 7 && !dividers.some(node => node.dataset.name === 'News bottom divider')) {
+        const bottomDivider = dividers.at(-1).cloneNode(false);
+        bottomDivider.dataset.name = 'News bottom divider';
+        root.append(bottomDivider);
+        newsNodes.push(bottomDivider);
+        dividers.push(bottomDivider);
+      }
       const firstDivider = dividers[0];
       if (!firstDivider) return;
       const stacked = version === 'v768' || version === 'v390';
@@ -1006,7 +1013,7 @@
           span.style.setProperty('font-size',`${dateSize}px`,'important');
           span.style.setProperty('line-height',`${dateLine}px`,'important');
         });
-        node.style.setProperty('text-align',version === 'v390' ? 'right' : 'left','important');
+        node.style.setProperty('text-align','left','important');
         const title = titles[index];
         if (!title) return;
         const titleLeft = stacked ? listLeft+inner : listLeft+config.dateColumn;
@@ -2718,6 +2725,8 @@
       const projectHeader = root.querySelector(':scope > .frame[data-name="Frame 1000002556"]');
       if (projectHeader) longLines.push(projectHeader);
       const headings = [...root.querySelectorAll(':scope > .section-subtitle')].filter(node => getComputedStyle(node).visibility !== 'hidden');
+      const projectHeading = root.querySelector(':scope > .section-subtitle[data-name="Проекты"]');
+      const vacancyHeading = root.querySelector(':scope > .section-subtitle[data-name="Вакансии"]');
       const texts = [...root.querySelectorAll(':scope > .text')].filter(node => {
         const style = getComputedStyle(node);
         return style.display !== 'none' && style.visibility !== 'hidden' && !node.classList.contains('button-text') && !node.classList.contains('section-subtitle');
@@ -2750,6 +2759,18 @@
         node.style.setProperty('left',`${(left-rootRect.left)/scale-10}px`,'important');
         node.style.setProperty('right','auto','important');
         node.style.setProperty('width',`${(right-left)/scale+20}px`,'important');
+        const isProjectRule = node === projectHeader || (projectHeading && vacancyHeading && lineRect.top >= projectHeading.getBoundingClientRect().top && lineRect.top < vacancyHeading.getBoundingClientRect().top);
+        if (isProjectRule) {
+          if (node === projectHeader) {
+            node.style.setProperty('border-top','0','important');
+            node.style.setProperty('border-left','0','important');
+            node.style.setProperty('border-right','0','important');
+            node.style.setProperty('border-bottom','1px solid #dedede','important');
+          } else {
+            node.style.setProperty('height','1px','important');
+            node.style.setProperty('background-color','#dedede','important');
+          }
+        }
       });
       root.querySelectorAll(':scope > .project-card').forEach(card => {
         if (getComputedStyle(card,'::after').content === 'none') return;
