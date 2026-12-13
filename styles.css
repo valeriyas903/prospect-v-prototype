@@ -858,3 +858,7 @@ body :is(button,.button-text) *{font-family:Geist!important;text-transform:upper
 
 /* На 768 заголовки новостей повторяют основной текст истории. */
 .page-index .v768 :is([data-news-role="title"],[data-news-role="title"] span){font-size:16px!important;line-height:19.2px!important}
+
+/* Страница заканчивается футером без белой области при overscroll. */
+html{background:#181818;overscroll-behavior-y:none}
+body{overscroll-behavior-y:none}
