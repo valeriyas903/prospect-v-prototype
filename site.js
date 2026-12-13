@@ -1532,6 +1532,7 @@
         sharedHeader.style.background = `linear-gradient(90deg,#fff 0,#fff ${rect.left}px,#181818 ${rect.left}px,#181818 ${rect.right}px,#fff ${rect.right}px)`;
       }
     }
+    if (innerWidth < 900) sharedHeader.style.removeProperty('background');
   };
   initUnifiedHeader();
   const initContactDrawer = () => {
@@ -2096,25 +2097,6 @@
   };
   initFooterGrid();
 
-  const initTeamDesktopGrid = () => {
-    document.querySelectorAll('.page-team .adaptive').forEach(root => {
-      if (root.querySelector(':scope > .team-grid')) return;
-      const members = [...root.querySelectorAll(':scope > .team-member')];
-      const photos = [...root.querySelectorAll(':scope > .raster-photo')];
-      if (!members.length || members.length !== photos.length) return;
-      const grid = document.createElement('div');
-      grid.className = 'node team-grid';
-      members.forEach((member,index) => {
-        const card = document.createElement('article');
-        card.className = 'team-card';
-        card.append(photos[index],member);
-        grid.append(card);
-      });
-      root.append(grid);
-    });
-  };
-  initTeamDesktopGrid();
-
   const initSharedFooter = () => {
     let sharedFooter = document.body.querySelector(':scope > .shared-site-footer');
     if (!sharedFooter) {
@@ -2187,10 +2169,8 @@
       root.style.height = `${currentHeight-42}px`;
       root.dataset.sharedFooterCompacted = 'true';
     }
-    const desktopTeamFlow = document.body.classList.contains('page-team') && innerWidth >= 900;
-    const flowPage = desktopTeamFlow || document.body.classList.contains('page-vacancies') || document.body.classList.contains('page-news-index') || document.body.classList.contains('page-offices');
+    const flowPage = document.body.classList.contains('page-vacancies') || document.body.classList.contains('page-news-index') || document.body.classList.contains('page-offices');
     if (flowPage) {
-      if (desktopTeamFlow) root.style.position = 'relative';
       sharedFooter.classList.remove('shared-site-footer--overlay');
       sharedFooter.style.removeProperty('top');
       return;
@@ -2201,10 +2181,10 @@
     let rootBounds = root.getBoundingClientRect();
     if (innerWidth < 900) {
       const designWidth = Number.parseFloat(root.dataset.width) || rootBounds.width;
-      const scale = rootBounds.width/designWidth || 1;
+      const scale = Math.min(1,(document.documentElement.clientWidth || innerWidth)/designWidth);
       const footerDesignHeight = innerWidth < 600 ? 641 : 719;
       const sectionGap = innerWidth < 600 ? 50 : 65;
-      const contentBottom = Math.max(0,...[...root.querySelectorAll(':scope > .node')].filter(node => {
+      const contentBottom = Math.max(0,...[...root.querySelectorAll(':scope > .node,:scope > .team-member')].filter(node => {
         const style = getComputedStyle(node),rect = node.getBoundingClientRect();
         return style.display !== 'none' && style.visibility !== 'hidden' && rect.height > 0 && !node.classList.contains('service-legacy');
       }).map(node => (node.getBoundingClientRect().bottom-rootBounds.top)/scale));
@@ -2221,7 +2201,7 @@
       const scale = rootBounds.width/designWidth || 1;
       const footerHeight = sharedFooter.getBoundingClientRect().height;
       const sectionGap = innerWidth >= 1200 ? 120 : 90;
-      const contentBottom = Math.max(0,...[...root.querySelectorAll(':scope > .node')].filter(node => {
+      const contentBottom = Math.max(0,...[...root.querySelectorAll(':scope > .node,:scope > .team-member')].filter(node => {
         const style = getComputedStyle(node),rect = node.getBoundingClientRect();
         return style.display !== 'none' && style.visibility !== 'hidden' && rect.height > 0;
       }).map(node => (node.getBoundingClientRect().bottom-rootBounds.top)/scale));
@@ -2303,6 +2283,7 @@
   };
   addEventListener('resize', () => { fitMobile(); loadMap(); updateServiceDrum(); prepareProjectTexts(); }, { passive: true });
   fitMobile();
+  scheduleSharedFooter();
   loadMap();
   const applyGeistMonoLight = () => {
     document.querySelectorAll('*').forEach(element => {
@@ -2612,7 +2593,49 @@
     cancelAnimationFrame(mobileLayoutFrame);
     mobileLayoutFrame = requestAnimationFrame(initMobileLayout);
   },{passive:true});
-  const scheduleMobileLayout = () => requestAnimationFrame(() => requestAnimationFrame(initMobileLayout));
+  const initMobileServiceHeading = () => {
+    if (innerWidth >= 900) return;
+    document.querySelectorAll('.page-index .adaptive:is(.v390,.v768)').forEach(root => {
+      if (getComputedStyle(root).display === 'none') return;
+      const heading = homeSectionHeading(root,'Реставрационные услуги');
+      const drum = root.querySelector(':scope > .service-drum');
+      if (!heading || !drum) return;
+      const cssNumber = (node,property) => Number.parseFloat(getComputedStyle(node)[property]) || 0;
+      if (!drum.dataset.mobileHeadingExpanded) {
+        const headingTop = cssNumber(heading,'top');
+        const drumTop = cssNumber(drum,'top');
+        const drumHeight = cssNumber(drum,'height');
+        const extraHeight = root.classList.contains('v390') ? 64 : 72;
+        const drumBottom = drumTop+drumHeight;
+        const followingShift = extraHeight+headingTop-drumTop;
+        [...root.querySelectorAll(':scope > .node')].forEach(node => {
+          if (node !== drum && cssNumber(node,'top') >= drumBottom-1) {
+            node.style.setProperty('top',`${cssNumber(node,'top')+followingShift}px`,'important');
+          }
+        });
+        root.style.height = `${(Number.parseFloat(root.style.height) || cssNumber(root,'height'))+followingShift}px`;
+        drum.style.setProperty('top',`${headingTop}px`,'important');
+        drum.style.setProperty('height',`${drumHeight+extraHeight}px`,'important');
+        const wheel = drum.querySelector('.service-drum-wheel');
+        if (wheel) wheel.style.setProperty('top',`${cssNumber(wheel,'top')+extraHeight}px`,'important');
+        drum.dataset.mobileHeadingExpanded = 'true';
+      }
+      heading.style.setProperty('top',`${cssNumber(drum,'top')+24}px`,'important');
+      heading.style.setProperty('left',`${cssNumber(drum,'left')+44}px`,'important');
+      heading.style.setProperty('width',`${Math.max(80,cssNumber(drum,'width')-88)}px`,'important');
+      heading.style.setProperty('translate','0 0','important');
+      heading.style.setProperty('color','#fff','important');
+      heading.style.setProperty('z-index','12','important');
+    });
+    fitMobile();
+  };
+  initMobileLayout();
+  initMobileServiceHeading();
+  const scheduleMobileLayout = () => requestAnimationFrame(() => requestAnimationFrame(() => {
+    initMobileLayout();
+    initMobileServiceHeading();
+    scheduleSharedFooter();
+  }));
   if (document.fonts?.ready) document.fonts.ready.then(scheduleMobileLayout);
   else scheduleMobileLayout();
 
@@ -2656,8 +2679,17 @@
         if (!rows.length) return;
 
         if (mobile) {
-          const contentLeft = Math.min(...rows.map(row => cssNumber(row.label,'left')));
-          const contentWidth = cssNumber(card,'width')-(contentLeft-cssNumber(card,'left'))*2;
+          const photo = [...root.querySelectorAll(':scope > .project-card-photo')].find(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.top >= cardRect.top-1 && rect.bottom <= cardRect.bottom+1;
+          });
+          const contentLeft = photo ? cssNumber(photo,'left') : cssNumber(card,'left');
+          const contentWidth = photo ? cssNumber(photo,'width') : cssNumber(card,'width');
+          const title = texts.find(node => getComputedStyle(node).fontFamily.includes('Merriweather'));
+          if (title) {
+            set(title,'left',contentLeft);
+            set(title,'width',contentWidth);
+          }
           let labelTop = rows[0].top;
           rows.forEach(row => {
             [row.label,row.value].forEach(node => {
@@ -2669,6 +2701,10 @@
             set(row.value,'top',valueTop);
             labelTop = valueTop+cssNumber(row.value,'height')+10;
           });
+          const year = texts.find(node => /^\[\d{4}\]$/.test(normalize(node.textContent)));
+          const code = texts.find(node => /^\[A-\d+\]$/.test(normalize(node.textContent)));
+          if (year) set(year,'left',contentLeft);
+          if (code) set(code,'left',contentLeft+contentWidth-cssNumber(code,'width'));
         } else {
           const labelWidth = tablet ? 86 : 88;
           const columnGap = root.classList.contains('v1024') ? 10 : 16;
@@ -2752,6 +2788,7 @@
       }
     });
   };
+  initProjectCardContentAlignment();
   const scheduleProjectCardContentAlignment = () => requestAnimationFrame(() => requestAnimationFrame(initProjectCardContentAlignment));
   if (document.fonts?.ready) document.fonts.ready.then(scheduleProjectCardContentAlignment);
   else scheduleProjectCardContentAlignment();
@@ -2933,7 +2970,7 @@
         ['Новости','посмотреть все'],
       ]);
       root.querySelectorAll(':scope > .section-subtitle').forEach(heading => {
-        heading.style.setProperty('left',heading.dataset.name === 'Реставрационные услуги' ? '58px' : '24px','important');
+        heading.style.setProperty('left','24px','important');
         if (heading.dataset.name === 'Реставрационные услуги') {
           const drum = root.querySelector(':scope > .service-drum');
           if (drum) {
@@ -2955,6 +2992,16 @@
         button.style.setProperty('left','auto','important');
         button.style.setProperty('right','24px','important');
         const headingRect = heading.getBoundingClientRect();
+        if (heading.dataset.name === 'Новости') {
+          const newsLines = [...root.querySelectorAll(':scope > .rectangle')].filter(node => {
+            const rect = node.getBoundingClientRect();
+            return rect.height <= 2*scale && rect.top > headingRect.top;
+          });
+          if (newsLines.length) {
+            const lineRight = Math.max(...newsLines.map(node => node.getBoundingClientRect().right));
+            button.style.setProperty('right',`${Math.max(0,(rootRect.right-lineRight)/scale)}px`,'important');
+          }
+        }
         const buttonHeight = button.getBoundingClientRect().height/scale;
         const targetTop = (headingRect.top-rootRect.top)/scale+(headingRect.height/scale-buttonHeight)/2;
         button.style.setProperty('top',`${targetTop}px`,'important');

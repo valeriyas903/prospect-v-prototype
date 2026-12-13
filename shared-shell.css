@@ -405,14 +405,11 @@
 @media(max-width:899px){
   .page-team .shared-site-header{border-bottom:0}
 }
-@media(min-width:600px) and (max-width:899px){
-  /* Белая шапка перекрывает лишнюю линию, встроенную в исходный растр на 69 px. */
-  .page-team .shared-site-header{height:70px}
-}
 
 /* Мобильный хедер не масштабируется вместе с исходным макетом. */
 @media(max-width:899px){
-  body>.shared-site-header{
+  body>.shared-site-header,
+  body.page-team>.shared-site-header{
     position:absolute;top:0;left:0;z-index:45;display:block!important;
     width:100%;height:60px;margin:0;padding:0;border:0;border-bottom:1px solid #dedede;
     background:#fff;color:#181818;
@@ -432,29 +429,22 @@
   .page-vacancies .vacancy-logo{visibility:hidden!important}
 }
 
-/* Команда без растрового фона: единая сетка и обычные разделители. */
-.page-team .adaptive{min-height:0;padding:170px 20px 0;background:#fff;box-sizing:border-box}
+/* Команда без растрового фона: исходные координаты и одинарные разделители. */
+.page-team .adaptive{background:#fff}
 .page-team .adaptive::before{display:none}
-.page-team .adaptive::after{content:"";position:absolute;top:140px;right:20px;left:20px;height:1px;background:#dedede;pointer-events:none}
+.page-team .adaptive::after{content:"";position:absolute;top:140px;right:calc(50% - 50vw + 20px);left:calc(50% - 50vw + 20px);height:1px;background:#dedede;pointer-events:none}
 .page-team .figma-page{display:none!important}
-.page-team .team-grid{position:relative;inset:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:36px 20px;width:100%;height:auto}
-.page-team .team-card{min-width:0;border-bottom:1px solid #dedede}
-.page-team .team-card .raster-photo{position:relative;inset:auto;display:block;width:100%;height:auto;aspect-ratio:310/396;background-size:cover}
-.page-team .team-card .team-member{position:relative;inset:auto;width:100%;height:auto;min-height:112px;padding:14px 0 20px;overflow:visible}
-.page-team .team-card .team-member p{max-width:none}
+.page-team .team-member{border-bottom:1px solid #dedede;box-sizing:border-box}
 @media(min-width:600px){
-  .page-team .adaptive{padding:170px 32px 0}
-  .page-team .adaptive::after{top:150px;right:32px;left:32px}
-  .page-team .team-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:42px 20px}
+  .page-team .adaptive::after{top:150px;right:calc(50% - 50vw + 32px);left:calc(50% - 50vw + 32px)}
 }
 @media(min-width:900px){
-  .page-team .adaptive{height:auto!important;padding:220px 40px 0}
-  .page-team .adaptive::after{top:184px;right:40px;left:40px}
-  .page-team .shared-site-footer{margin-top:90px}
+  .page-team .adaptive::after{top:184px;right:calc(50% - 50vw + 40px);left:calc(50% - 50vw + 40px)}
 }
 @media(min-width:1200px){
-  .page-team .adaptive{padding:240px 48px 0}
-  .page-team .adaptive::after{top:204px;right:48px;left:48px}
-  .page-team .team-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 20px}
-  .page-team .shared-site-footer{margin-top:120px}
+  .shared-site-header{padding-top:20px}
+  .page-team .adaptive::after{top:204px;right:calc(50% - 50vw + 48px);left:calc(50% - 50vw + 48px)}
+}
+@media(min-width:1400px){
+  .page-team .adaptive{margin-left:calc((100vw - 1400px)/2)}
 }
