@@ -885,7 +885,7 @@
       const projectTitle = projects.nodes.find(node => normalize(node.dataset.name || '').toLowerCase().startsWith('работы выполнены аттестованными'));
       const projectButton = projects.nodes.find(node => node.classList.contains('button-text') && normalize(node.textContent).toUpperCase() === 'БОЛЬШЕ ПРОЕКТОВ');
       const firstProjectCard = root.querySelector(':scope > .project-card');
-      if ((version === 'v390' || version === 'v768') && firstProjectCard && !root.querySelector(':scope > .project-top-divider')) {
+      if (version === 'v390' && firstProjectCard && !root.querySelector(':scope > .project-top-divider')) {
         const divider = document.createElement('div');
         divider.className = 'node rectangle project-top-divider';
         divider.dataset.name = 'Project top divider';
@@ -1412,8 +1412,7 @@
         <button class="shared-site-discuss button-text" type="button" data-name="ОБСУДИТЬ ПРОЕКТ">Обсудить проект</button>`;
       document.body.prepend(sharedHeader);
     }
-    const compactSharedHeader = innerWidth < 900 && (document.body.classList.contains('page-team') || document.body.classList.contains('page-vacancies'));
-    sharedHeader.inert = innerWidth < 900 && !compactSharedHeader;
+    sharedHeader.inert = false;
     sharedHeader.querySelectorAll('.shared-site-nav a').forEach(markCurrent);
     if (document.body.classList.contains('page-index')) sharedHeader.querySelector('.shared-site-logo').setAttribute('aria-current','page');
     else sharedHeader.querySelector('.shared-site-logo').removeAttribute('aria-current');
@@ -1770,7 +1769,7 @@
         alignButton(projectButton,projectHeader,'bottom');
         alignButton(vacancyButton,nextDivider(vacancyButton),'top');
         alignButton(newsButton,nextDivider(newsButton),'top');
-        const actionPadding = version === 'v1400' ? 36.4583 : 26.6667;
+        const actionPadding = 24;
         const actionWidth = version === 'v1024' && projectButton ? Number.parseFloat(getComputedStyle(projectButton).width) : 0;
         const actionFrame = version === 'v1024' ? nodes.find(node => node.classList.contains('n609_3737')) : null;
         const actionFrameWidth = actionFrame ? Number.parseFloat(getComputedStyle(actionFrame).width) : 0;
@@ -1834,7 +1833,7 @@
                 : physicalTop(row.heading)+(height(row.heading)-height(row.button))/2;
               const buttonDelta = targetButtonTop-oldButtonTop;
               if (isProjectRow) {
-                projectHeader.style.setProperty('translate','0 -14px','important');
+                projectHeader.style.setProperty('translate','0 -36px','important');
                 [row.heading,projectTitle,row.button].forEach(node => {
                   node.style.setProperty('translate',`0 ${targetButtonTop-physicalTop(node)}px`,'important');
                   actionNodes.add(node);
@@ -1883,7 +1882,7 @@
             setTop('.n609_3383',imageTop);
             const imageBottom = imageTop+height(image);
             setTop(':is(.n609_3398,.n609_3399,.n609_3400)',imageBottom+8);
-            const storyTop = imageBottom+32;
+            const storyTop = imageBottom+48;
             setTop(':is(.n609_3391,.n609_3392,.n609_3393)',storyTop);
             setTop(':is(.n609_3394,.n609_3397)',storyTop+72);
             setTop('.n609_3395',storyTop+144);
@@ -2097,6 +2096,25 @@
   };
   initFooterGrid();
 
+  const initTeamDesktopGrid = () => {
+    document.querySelectorAll('.page-team .adaptive').forEach(root => {
+      if (root.querySelector(':scope > .team-grid')) return;
+      const members = [...root.querySelectorAll(':scope > .team-member')];
+      const photos = [...root.querySelectorAll(':scope > .raster-photo')];
+      if (!members.length || members.length !== photos.length) return;
+      const grid = document.createElement('div');
+      grid.className = 'node team-grid';
+      members.forEach((member,index) => {
+        const card = document.createElement('article');
+        card.className = 'team-card';
+        card.append(photos[index],member);
+        grid.append(card);
+      });
+      root.append(grid);
+    });
+  };
+  initTeamDesktopGrid();
+
   const initSharedFooter = () => {
     let sharedFooter = document.body.querySelector(':scope > .shared-site-footer');
     if (!sharedFooter) {
@@ -2169,8 +2187,10 @@
       root.style.height = `${currentHeight-42}px`;
       root.dataset.sharedFooterCompacted = 'true';
     }
-    const flowPage = document.body.classList.contains('page-vacancies') || document.body.classList.contains('page-news-index') || document.body.classList.contains('page-offices');
+    const desktopTeamFlow = document.body.classList.contains('page-team') && innerWidth >= 900;
+    const flowPage = desktopTeamFlow || document.body.classList.contains('page-vacancies') || document.body.classList.contains('page-news-index') || document.body.classList.contains('page-offices');
     if (flowPage) {
+      if (desktopTeamFlow) root.style.position = 'relative';
       sharedFooter.classList.remove('shared-site-footer--overlay');
       sharedFooter.style.removeProperty('top');
       return;
@@ -2196,6 +2216,19 @@
       sharedFooter.style.height = `${footerDesignHeight}px`;
       sharedFooter.style.transform = `scale(${scale})`;
       sharedFooter.style.transformOrigin = 'top left';
+    } else if (document.body.classList.contains('page-team')) {
+      const designWidth = Number.parseFloat(root.dataset.width) || rootBounds.width;
+      const scale = rootBounds.width/designWidth || 1;
+      const footerHeight = sharedFooter.getBoundingClientRect().height;
+      const sectionGap = innerWidth >= 1200 ? 120 : 90;
+      const contentBottom = Math.max(0,...[...root.querySelectorAll(':scope > .node')].filter(node => {
+        const style = getComputedStyle(node),rect = node.getBoundingClientRect();
+        return style.display !== 'none' && style.visibility !== 'hidden' && rect.height > 0;
+      }).map(node => (node.getBoundingClientRect().bottom-rootBounds.top)/scale));
+      root.style.height = `${contentBottom+sectionGap+footerHeight/scale}px`;
+      root.style.position = 'absolute';
+      rootBounds = root.getBoundingClientRect();
+      document.body.style.height = `${rootBounds.bottom+scrollY}px`;
     }
     const rootTop = rootBounds.top+scrollY;
     const footerHeight = sharedFooter.getBoundingClientRect().height;
@@ -2891,6 +2924,8 @@
   const initDesktopSectionButtonAlignment = () => {
     document.querySelectorAll('.page-index .adaptive:is(.v1400,.v1024)').forEach(root => {
       const rootRect = root.getBoundingClientRect();
+      const physicalTop = node => Number.parseFloat(getComputedStyle(node).top) || Number.parseFloat(node.style.top) || 0;
+      const nodeHeight = node => Number.parseFloat(getComputedStyle(node).height) || 0;
       const scale = rootRect.width/(Number.parseFloat(root.dataset.width) || rootRect.width) || 1;
       const buttons = new Map([
         ['Проекты','больше проектов'],
@@ -2898,11 +2933,27 @@
         ['Новости','посмотреть все'],
       ]);
       root.querySelectorAll(':scope > .section-subtitle').forEach(heading => {
+        heading.style.setProperty('left',heading.dataset.name === 'Реставрационные услуги' ? '58px' : '24px','important');
+        if (heading.dataset.name === 'Реставрационные услуги') {
+          const drum = root.querySelector(':scope > .service-drum');
+          if (drum) {
+            if (!drum.dataset.desktopExpanded) {
+              drum.style.setProperty('height',`${nodeHeight(drum)+100}px`,'important');
+              drum.dataset.desktopExpanded = 'true';
+            }
+            heading.style.setProperty('top',`${physicalTop(drum)+24}px`,'important');
+            heading.style.setProperty('translate','0 0','important');
+            heading.style.setProperty('color','#fff','important');
+            heading.style.setProperty('z-index','12','important');
+          }
+        }
         const action = buttons.get(heading.dataset.name);
         if (!action) return;
         const button = [...root.querySelectorAll(':scope > .button-text')].find(node => (node.textContent || '').replace(/\s+/g,' ').trim().toLowerCase() === action);
         if (!button || getComputedStyle(button).display === 'none') return;
         button.style.setProperty('translate','0 0','important');
+        button.style.setProperty('left','auto','important');
+        button.style.setProperty('right','24px','important');
         const headingRect = heading.getBoundingClientRect();
         const buttonHeight = button.getBoundingClientRect().height/scale;
         const targetTop = (headingRect.top-rootRect.top)/scale+(headingRect.height/scale-buttonHeight)/2;
@@ -2916,6 +2967,30 @@
   else scheduleDesktopSectionButtonAlignment();
   addEventListener('load',scheduleDesktopSectionButtonAlignment,{once:true});
   addEventListener('resize',scheduleDesktopSectionButtonAlignment,{passive:true});
+
+  /* Плавное появление текстовых блоков на десктопе без изменения DOM и переносов. */
+  const initDesktopTextReveal = () => {
+    if (innerWidth < 900 || matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const excluded = '.shared-site-header,.shared-legacy-header,.site-footer,footer,form,.contact-drawer,.menu-toggle,.mobile-menu,.service-drum,.gallery-stage,.gallery-card,.project-card,button,a';
+    const targets = [...document.querySelectorAll('.adaptive:is(.v1400,.v1024) > .text,.page-team .team-member h2,.page-team .team-member p,.page-offices .office-card h2,.page-offices .office-details,.page-news-index .news-page-card')].filter(node => {
+      const firstScreen = node.getBoundingClientRect().top < innerHeight*.9;
+      return !document.body.classList.contains('page-projects') && !firstScreen && !node.closest(excluded) && node.textContent.trim() && getComputedStyle(node).display !== 'none';
+    });
+    if (!targets.length) return;
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-text-revealed');
+        observer.unobserve(entry.target);
+      });
+    },{rootMargin:'0px 0px -7% 0px',threshold:.08});
+    targets.forEach((node,index) => {
+      node.style.setProperty('--text-reveal-delay',`${index%3*70}ms`);
+      node.classList.add('text-reveal-ready');
+      observer.observe(node);
+    });
+  };
+  initDesktopTextReveal();
 
   /* Scramble для текстовых ссылок и кнопок без рамки, только в активном viewport. */
   const initScrambleViewport = () => {
