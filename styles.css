@@ -889,6 +889,11 @@ body{overscroll-behavior-y:none}
 }
 @media(prefers-reduced-motion:reduce){.text-reveal-ready{opacity:1;animation:none!important}}
 
+/* Мобильные страницы используют один внутренний разделитель общего хедера. */
+@media(max-width:899px){
+  :is(.page-index,.page-projects) .adaptive > [data-name="Rectangle 2085655706"]{display:none!important}
+}
+
 /* Десктопная плашка услуг: место для заголовка и полная перфорация снизу. */
 @media(min-width:900px){
   .page-index .service-drum-v1400,
@@ -896,5 +901,7 @@ body{overscroll-behavior-y:none}
   .page-index .service-drum-v1400::before,.page-index .service-drum-v1400::after,
   .page-index .service-drum-v1024::before,.page-index .service-drum-v1024::after{
     background-image:linear-gradient(#181818 0 104px,transparent 104px),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='72' viewBox='0 0 24 72'%3E%3Crect x='7' y='12' width='10' height='44' rx='5' fill='%23666666'/%3E%3C/svg%3E");
+    background-size:100% 100%,24px 72px;
+    background-repeat:no-repeat,repeat-y;
   }
 }

@@ -1532,7 +1532,23 @@
         sharedHeader.style.background = `linear-gradient(90deg,#fff 0,#fff ${rect.left}px,#181818 ${rect.left}px,#181818 ${rect.right}px,#fff ${rect.right}px)`;
       }
     }
-    if (innerWidth < 900) sharedHeader.style.removeProperty('background');
+    sharedHeader.style.removeProperty('left');
+    sharedHeader.style.removeProperty('width');
+    const mobileToggle = document.querySelector('.menu-toggle');
+    if (mobileToggle) mobileToggle.style.removeProperty('right');
+    if (innerWidth < 900) {
+      sharedHeader.style.removeProperty('background');
+      if (document.body.classList.contains('page-index')) {
+        const root = [...document.querySelectorAll('body > .adaptive')].find(node => getComputedStyle(node).display !== 'none');
+        if (root) {
+          const rect = root.getBoundingClientRect();
+          sharedHeader.style.setProperty('left',`${rect.left}px`);
+          sharedHeader.style.setProperty('width',`${rect.width}px`);
+          sharedHeader.style.setProperty('background','#181818');
+          if (mobileToggle) mobileToggle.style.setProperty('right',`${Math.max(0,innerWidth-rect.right)+16}px`);
+        }
+      }
+    }
   };
   initUnifiedHeader();
   const initContactDrawer = () => {
@@ -2620,9 +2636,10 @@
         if (wheel) wheel.style.setProperty('top',`${cssNumber(wheel,'top')+extraHeight}px`,'important');
         drum.dataset.mobileHeadingExpanded = 'true';
       }
+      const inset = root.classList.contains('v390') ? 20 : 18;
       heading.style.setProperty('top',`${cssNumber(drum,'top')+24}px`,'important');
-      heading.style.setProperty('left',`${cssNumber(drum,'left')+44}px`,'important');
-      heading.style.setProperty('width',`${Math.max(80,cssNumber(drum,'width')-88)}px`,'important');
+      heading.style.setProperty('left',`${cssNumber(drum,'left')+inset}px`,'important');
+      heading.style.setProperty('width',`${Math.max(80,cssNumber(drum,'width')-inset*2)}px`,'important');
       heading.style.setProperty('translate','0 0','important');
       heading.style.setProperty('color','#fff','important');
       heading.style.setProperty('z-index','12','important');
@@ -2993,13 +3010,19 @@
         button.style.setProperty('right','24px','important');
         const headingRect = heading.getBoundingClientRect();
         if (heading.dataset.name === 'Новости') {
+          const newsPhoto = [...root.querySelectorAll(':scope > .photo-effect')].filter(node => node.getBoundingClientRect().top > headingRect.top).sort((a,b) => a.getBoundingClientRect().top-b.getBoundingClientRect().top)[0];
+          if (newsPhoto) heading.style.setProperty('left',`${(newsPhoto.getBoundingClientRect().left-rootRect.left)/scale}px`,'important');
+          const arrowStyle = getComputedStyle(button,'::after');
+          const arrowWidth = Number.parseFloat(arrowStyle.width) || 0;
+          const arrowGap = Number.parseFloat(arrowStyle.marginLeft) || 0;
+          button.style.removeProperty('padding-right');
           const newsLines = [...root.querySelectorAll(':scope > .rectangle')].filter(node => {
             const rect = node.getBoundingClientRect();
             return rect.height <= 2*scale && rect.top > headingRect.top;
           });
           if (newsLines.length) {
             const lineRight = Math.max(...newsLines.map(node => node.getBoundingClientRect().right));
-            button.style.setProperty('right',`${Math.max(0,(rootRect.right-lineRight)/scale)}px`,'important');
+            button.style.setProperty('right',`${Math.max(0,(rootRect.right-lineRight)/scale+(arrowWidth+arrowGap)/scale)}px`,'important');
           }
         }
         const buttonHeight = button.getBoundingClientRect().height/scale;
