@@ -727,7 +727,6 @@ body :is(button,.button-text) *{font-family:Geist!important;text-transform:upper
 .page-index .contact-form-v1024 .contact-form-intro{left:50px;top:86px;width:924px;display:grid;grid-template-columns:108px minmax(0,1fr);align-items:center;gap:28px}
 .page-index .contact-form-v1024 .contact-form-avatar{width:108px;height:108px}
 .page-index .contact-form-v1024 .contact-form-description{max-width:650px;margin:0;font-size:13px;line-height:20px}
-.page-index .contact-form-v1024 .contact-form-middle{display:none}
 .page-index .contact-form-v1024 .contact-form-fields{left:50px;top:236px;width:924px}
 .page-index .contact-form-v1024 .contact-field{height:52px;font-size:13px;line-height:18px}
 .page-index .contact-form-v1024 .contact-consent{gap:10px;margin-top:20px;font-size:12px;line-height:16px}

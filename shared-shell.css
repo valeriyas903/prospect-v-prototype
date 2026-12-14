@@ -412,6 +412,7 @@
 
 /* Мобильный хедер не масштабируется вместе с исходным макетом. */
 @media(max-width:899px){
+  .page-news-index .news-site-header{display:contents}
   body>.shared-site-header,
   body.page-team>.shared-site-header{
     position:absolute;top:0;left:0;z-index:45;display:block!important;

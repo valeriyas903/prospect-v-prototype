@@ -1397,21 +1397,7 @@
     };
     document.querySelectorAll('.news-site-nav a,.vacancy-nav a').forEach(markCurrent);
 
-    let sharedHeader = document.body.querySelector(':scope > .shared-site-header');
-    if (!sharedHeader) {
-      sharedHeader = document.createElement('header');
-      sharedHeader.className = 'shared-site-header';
-      sharedHeader.innerHTML = `
-        <a class="shared-site-logo" href="index.html" aria-label="Проспект-В, на главную">Проспект-В</a>
-        <nav class="shared-site-nav" aria-label="Основная навигация">
-          <a href="projects.html">Проекты</a>
-          <a href="team.html">Команда</a>
-          <a href="vacancies.html">Вакансии</a>
-          <a href="offices.html">Офисы</a>
-        </nav>
-        <button class="shared-site-discuss button-text" type="button" data-name="ОБСУДИТЬ ПРОЕКТ">Обсудить проект</button>`;
-      document.body.prepend(sharedHeader);
-    }
+    const sharedHeader = document.body.querySelector(':scope > .shared-site-header');
     sharedHeader.inert = false;
     sharedHeader.querySelectorAll('.shared-site-nav a').forEach(markCurrent);
     if (document.body.classList.contains('page-index')) sharedHeader.querySelector('.shared-site-logo').setAttribute('aria-current','page');
