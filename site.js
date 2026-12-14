@@ -2646,11 +2646,86 @@
     });
     fitMobile();
   };
+  const initMobileSectionRhythm = () => {
+    if (innerWidth >= 900) return;
+    document.querySelectorAll('.page-index .adaptive:is(.v390,.v768)').forEach(root => {
+      if (getComputedStyle(root).display === 'none') return;
+      const mobile = root.classList.contains('v390');
+      const rootWidth = mobile ? 390 : 768;
+      const rootBounds = root.getBoundingClientRect();
+      const rootScale = rootBounds.width/rootWidth || 1;
+      const allNodes = [...root.querySelectorAll(':scope > .node')];
+      const physicalTop = node => Number.parseFloat(node?.style.top) || 0;
+      const visualTop = node => (node.getBoundingClientRect().top-rootBounds.top)/rootScale;
+      const visualBottom = node => (node.getBoundingClientRect().bottom-rootBounds.top)/rootScale;
+      const setTop = (node,value) => node?.style.setProperty('top',`${value}px`,'important');
+      const normalize = value => (value || '').replace(/\s+/g,' ').trim().toLowerCase();
+      const moveContentFrom = (anchor,targetTop) => {
+        if (!anchor || !Number.isFinite(targetTop)) return;
+        const oldAnchorTop = physicalTop(anchor);
+        const delta = targetTop-visualTop(anchor);
+        if (Math.abs(delta) <= .01) return;
+        allNodes.forEach(node => {
+          if (physicalTop(node) >= oldAnchorTop-1) setTop(node,physicalTop(node)+delta);
+        });
+        root.style.height = `${(Number.parseFloat(root.style.height) || 0)+delta}px`;
+      };
+      const historyHeading = homeSectionHeading(root,'Наша история');
+      const serviceHeading = homeSectionHeading(root,'Реставрационные услуги');
+      const projectHeading = homeSectionHeading(root,'Проекты');
+      const vacancyHeading = homeSectionHeading(root,'Вакансии');
+      const accreditationHeading = homeSectionHeading(root,'Аккредитации');
+      const newsHeading = homeSectionHeading(root,'Новости');
+      const historyContent = historyHeading ? allNodes.filter(node => {
+        if (node.classList.contains('section-subtitle') || node.classList.contains('button-text')) return false;
+        return node.classList.contains('text') && getComputedStyle(node).fontFamily.includes('Merriweather') && physicalTop(node) > physicalTop(historyHeading) && (!serviceHeading || physicalTop(node) < physicalTop(serviceHeading));
+      }).sort((a,b) => physicalTop(a)-physicalTop(b))[0] : null;
+      const firstProject = root.querySelector(':scope > .project-card');
+      const form = root.querySelector(':scope > .contact-form');
+      const firstVacancyRule = vacancyHeading ? allNodes.filter(node => node.classList.contains('rectangle') && physicalTop(node) > physicalTop(vacancyHeading) && (!form || physicalTop(node) < physicalTop(form))).sort((a,b) => physicalTop(a)-physicalTop(b))[0] : null;
+      const firstAccreditation = allNodes.find(node => node.dataset.name === 'Frame 54');
+      const newsRows = [...root.querySelectorAll(':scope > [data-news-row="true"]')].sort((a,b) => physicalTop(a)-physicalTop(b));
+      const fallbackNewsRows = allNodes.filter(node => /^Frame 6[0-6]$/.test(node.dataset.name || '')).sort((a,b) => physicalTop(a)-physicalTop(b));
+      const rows = newsRows.length ? newsRows : fallbackNewsRows;
+      [
+        [historyHeading,historyContent],
+        [projectHeading,firstProject],
+        [vacancyHeading,firstVacancyRule],
+        [accreditationHeading,firstAccreditation],
+        [newsHeading,rows[0]],
+      ].forEach(([heading,content]) => {
+        if (heading && content) moveContentFrom(content,visualBottom(heading)+24);
+      });
+      const newsButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'все новости');
+      if (newsButton && rows.length) {
+        const oldButtonTop = physicalTop(newsButton);
+        const buttonFrame = allNodes.find(node => node.classList.contains('frame') && node.dataset.name === 'button' && Math.abs(physicalTop(node)-oldButtonTop) < 3);
+        const buttonTop = visualBottom(rows.at(-1))+24;
+        setTop(newsButton,buttonTop);
+        newsButton.style.setProperty('translate','0 0','important');
+        newsButton.style.setProperty('left',`${(rootWidth-(Number.parseFloat(getComputedStyle(newsButton).width) || 0))/2}px`,'important');
+        newsButton.style.setProperty('right','auto','important');
+        if (buttonFrame) {
+          setTop(buttonFrame,buttonTop);
+          buttonFrame.style.setProperty('left',newsButton.style.left,'important');
+        }
+        const footer = allNodes.filter(node => node.classList.contains('frame') && /24,24,24|24, 24, 24/.test(getComputedStyle(node).backgroundColor) && physicalTop(node) > physicalTop(rows.at(-1))).sort((a,b) => physicalTop(a)-physicalTop(b))[0];
+        if (footer) {
+          moveContentFrom(footer,visualBottom(newsButton)+(mobile ? 50 : 65));
+          root.style.height = `${physicalTop(footer)+(Number.parseFloat(getComputedStyle(footer).height) || 0)}px`;
+        }
+      }
+      root.dataset.mobileHeadingGap = '24';
+    });
+    fitMobile();
+  };
   initMobileLayout();
   initMobileServiceHeading();
+  initMobileSectionRhythm();
   const scheduleMobileLayout = () => requestAnimationFrame(() => requestAnimationFrame(() => {
     initMobileLayout();
     initMobileServiceHeading();
+    initMobileSectionRhythm();
     scheduleSharedFooter();
   }));
   if (document.fonts?.ready) document.fonts.ready.then(scheduleMobileLayout);

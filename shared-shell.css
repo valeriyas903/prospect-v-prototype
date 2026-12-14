@@ -179,7 +179,8 @@
   font-weight:400;line-height:40px;letter-spacing:-.03em;text-transform:none;
   text-wrap:balance;
 }
-.page-team .team-page-title{position:absolute;top:112px;left:48px;z-index:10}
+.page-team .team-page-title{position:absolute;top:101px;right:48px;left:48px;z-index:10}
+.page-team .team-page-title::after{content:"";position:absolute;top:103px;right:0;left:0;height:1px;background:#dedede;pointer-events:none}
 .page-team .adaptive::before{content:"";position:absolute;z-index:2;background:#fff;pointer-events:none}
 .page-team .v1400::before{left:48px;top:96px;width:420px;height:100px}
 .page-team .v1024::before{left:48px;top:96px;width:420px;height:60px}
@@ -203,7 +204,8 @@
   .page-news-index .news-page-main{padding:42px 40px 90px}
   .page-news-index .news-page-intro{margin-bottom:64px}
   .page-offices .offices-contacts{padding-right:40px;padding-left:40px}
-  .page-team .team-page-title{left:40px}
+  .page-team .team-page-title{top:107px;right:40px;left:40px}
+  .page-team .team-page-title::after{top:77px}
 }
 @media(min-width:600px) and (max-width:899px){
   .page-vacancies .vacancy-main{margin:0 32px}
@@ -213,7 +215,8 @@
   .page-news-index #news-page-title,
   .page-offices #offices-title{font-size:28px;line-height:36px}
   .page-offices #offices-title{margin:0 0 30px}
-  .page-team .team-page-title{top:92px;left:32px;font-size:28px;line-height:36px}
+  .page-team .team-page-title{top:87px;right:32px;left:32px;font-size:28px;line-height:36px}
+  .page-team .team-page-title::after{top:63px;right:-14px;left:-14px}
 }
 @media(max-width:599px){
   .page-vacancies .vacancy-main{margin:0 20px}
@@ -223,7 +226,8 @@
   .page-news-index #news-page-title,
   .page-offices #offices-title{font-size:24px;line-height:32px}
   .page-offices #offices-title{margin:0 0 24px}
-  .page-team .team-page-title{top:84px;left:20px;font-size:24px;line-height:32px}
+  .page-team .team-page-title{top:84px;right:20px;left:20px;font-size:24px;line-height:32px}
+  .page-team .team-page-title::after{top:56px}
 }
 
 /* Текстовые описания команды поверх эталонного рендера. */
@@ -439,18 +443,11 @@
 /* Команда без растрового фона: исходные координаты и одинарные разделители. */
 .page-team .adaptive{background:#fff}
 .page-team .adaptive::before{display:none}
-.page-team .adaptive::after{content:"";position:absolute;top:140px;right:calc(50% - 50vw + 20px);left:calc(50% - 50vw + 20px);height:1px;background:#dedede;pointer-events:none}
+.page-team .adaptive::after{display:none}
 .page-team .figma-page{display:none!important}
 .page-team .team-member{border-bottom:1px solid #dedede;box-sizing:border-box}
-@media(min-width:600px){
-  .page-team .adaptive::after{top:150px;right:calc(50% - 50vw + 32px);left:calc(50% - 50vw + 32px)}
-}
-@media(min-width:900px){
-  .page-team .adaptive::after{top:184px;right:calc(50% - 50vw + 40px);left:calc(50% - 50vw + 40px)}
-}
 @media(min-width:1200px){
   .shared-site-header{padding-top:20px}
-  .page-team .adaptive::after{top:204px;right:calc(50% - 50vw + 48px);left:calc(50% - 50vw + 48px)}
 }
 @media(min-width:1400px){
   .page-team .adaptive{margin-left:calc((100vw - 1400px)/2)}
