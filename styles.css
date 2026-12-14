@@ -893,6 +893,9 @@ body{overscroll-behavior-y:none}
   :is(.page-index,.page-projects) .adaptive > [data-name="Rectangle 2085655706"]{display:none!important}
 }
 
+/* Заголовок услуг всегда виден на своей чёрной плашке. */
+.page-index .adaptive>.section-subtitle[data-name="Реставрационные услуги"]{opacity:1!important;animation:none!important}
+
 /* Десктопная плашка услуг: место для заголовка и полная перфорация снизу. */
 @media(min-width:900px){
   .page-index .service-drum-v1400,

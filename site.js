@@ -1712,6 +1712,14 @@
         const end = canonicalTop.get(sections[accreditationIndex].node);
         nodes.filter(node => node.classList.contains('rectangle') && height(node) <= 2 && canonicalTop.get(node) >= start-1 && canonicalTop.get(node) < end-1)
           .forEach(node => groupMap.set(node,vacancyIndex));
+        /* На главной остаются только заголовок, кнопка, разделители и новая форма.
+           Тексты старых скрытых карточек не должны участвовать в высоте секции. */
+        nodes.filter(node => groupMap.get(node) === vacancyIndex && node.classList.contains('text')
+          && node !== vacancyHeading && node !== vacancyButton)
+          .forEach(node => node.style.setProperty('display','none','important'));
+        const vacancyRules = nodes.filter(node => groupMap.get(node) === vacancyIndex
+          && node.classList.contains('rectangle') && height(node) <= 2).sort((a,b) => top(a)-top(b));
+        vacancyRules.slice(1).forEach(node => node.style.setProperty('display','none','important'));
       }
       if (galleryIndex >= 0) {
         const galleryStage = root.querySelector(':scope > .gallery-stage');
@@ -1912,6 +1920,13 @@
             setTop('.n609_2790',storyTop+340);
           }
         }
+      }
+      const vacancyForm = root.querySelector(':scope > .contact-form');
+      const vacancyRule = nodes.filter(node => groupMap.get(node) === vacancyIndex
+        && node.classList.contains('rectangle') && isLayoutContent(node)).sort((a,b) => physicalTop(a)-physicalTop(b))[0];
+      if (vacancyForm && vacancyRule) {
+        const formTop = physicalTop(vacancyRule)+height(vacancyRule)+32;
+        vacancyForm.style.setProperty('top',`${formTop}px`,'important');
       }
       sections.slice(0,-1).forEach((section,index) => {
         const next = sections[index+1];
@@ -2685,6 +2700,15 @@
         if (heading && content) moveContentFrom(content,visualBottom(heading)+24);
       });
       if (projectIntro && firstProject) moveContentFrom(firstProject,visualBottom(projectIntro)+24);
+      const vacancyButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'все вакансии');
+      if (vacancyHeading && vacancyButton && form && accreditationHeading) {
+        allNodes.filter(node => node.classList.contains('text') && node !== vacancyHeading && node !== vacancyButton
+          && physicalTop(node) > physicalTop(vacancyHeading) && physicalTop(node) < physicalTop(accreditationHeading))
+          .forEach(node => node.style.setProperty('display','none','important'));
+        moveContentFrom(vacancyButton,visualBottom(vacancyHeading)+24);
+        moveContentFrom(form,visualBottom(vacancyButton)+(mobile ? 50 : 65));
+        moveContentFrom(accreditationHeading,visualBottom(form)+(mobile ? 50 : 65));
+      }
       if (newsHeading && secondAccreditation) moveContentFrom(newsHeading,visualBottom(secondAccreditation)+(mobile ? 50 : 65));
       const newsButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'все новости');
       if (newsButton && rows.length) {

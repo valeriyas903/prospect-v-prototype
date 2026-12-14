@@ -446,7 +446,20 @@
 .page-team .adaptive::before{display:none}
 .page-team .adaptive::after{display:none}
 .page-team .figma-page{display:none!important}
-.page-team .team-member{border-bottom:1px solid #dedede;box-sizing:border-box}
+.page-team .team-member{border-bottom:0;box-sizing:border-box}
+/* Заголовок и его единственный разделитель масштабируются вместе с сеткой. */
+@media(min-width:900px) and (max-width:1199px){
+  .page-team .team-page-title{top:10.44921875vw}
+  .page-team .team-page-title::after{top:7.51953125vw}
+}
+@media(min-width:600px) and (max-width:767px){
+  .page-team .team-page-title{top:11.328125vw}
+  .page-team .team-page-title::after{top:8.203125vw;right:0;left:0}
+}
+@media(max-width:599px){
+  .page-team .team-page-title{top:21.53846154vw}
+  .page-team .team-page-title::after{top:14.35897436vw;right:0;left:0}
+}
 @media(min-width:1200px){
   .shared-site-header{padding-top:20px}
 }
