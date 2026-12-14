@@ -2667,21 +2667,25 @@
         return node.classList.contains('text') && getComputedStyle(node).fontFamily.includes('Merriweather') && physicalTop(node) > physicalTop(historyHeading) && (!serviceHeading || physicalTop(node) < physicalTop(serviceHeading));
       }).sort((a,b) => physicalTop(a)-physicalTop(b))[0] : null;
       const firstProject = root.querySelector(':scope > .project-card');
+      const projectIntro = allNodes.find(node => (node.dataset.name || '').replace(/\s+/g,' ').trim().toLowerCase().startsWith('работы выполнены аттестованными'));
       const form = root.querySelector(':scope > .contact-form');
       const firstVacancyRule = vacancyHeading ? allNodes.filter(node => node.classList.contains('rectangle') && physicalTop(node) > physicalTop(vacancyHeading) && (!form || physicalTop(node) < physicalTop(form))).sort((a,b) => physicalTop(a)-physicalTop(b))[0] : null;
       const firstAccreditation = allNodes.find(node => node.dataset.name === 'Frame 54');
+      const secondAccreditation = allNodes.find(node => node.dataset.name === 'Frame 55');
       const newsRows = [...root.querySelectorAll(':scope > [data-news-row="true"]')].sort((a,b) => physicalTop(a)-physicalTop(b));
       const fallbackNewsRows = allNodes.filter(node => /^Frame 6[0-6]$/.test(node.dataset.name || '')).sort((a,b) => physicalTop(a)-physicalTop(b));
       const rows = newsRows.length ? newsRows : fallbackNewsRows;
       [
         [historyHeading,historyContent],
-        [projectHeading,firstProject],
+        [projectHeading,projectIntro || firstProject],
         [vacancyHeading,firstVacancyRule],
         [accreditationHeading,firstAccreditation],
         [newsHeading,rows[0]],
       ].forEach(([heading,content]) => {
         if (heading && content) moveContentFrom(content,visualBottom(heading)+24);
       });
+      if (projectIntro && firstProject) moveContentFrom(firstProject,visualBottom(projectIntro)+24);
+      if (newsHeading && secondAccreditation) moveContentFrom(newsHeading,visualBottom(secondAccreditation)+(mobile ? 50 : 65));
       const newsButton = allNodes.find(node => node.classList.contains('button-text') && normalize(node.textContent) === 'все новости');
       if (newsButton && rows.length) {
         const oldButtonTop = physicalTop(newsButton);
